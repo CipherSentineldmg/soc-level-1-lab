@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # SOC LEVEL 1 LAB
 
 A real-time SOC (Security Operations Center) simulation system built with vanilla JavaScript.  
@@ -125,3 +126,87 @@ System is actively evolving toward a full Cyber Threat Intelligence dashboard.
 ## 👤 Author
 
 Built as part of a cybersecurity learning and portfolio development process focused on SOC analysis and system simulation design.
+=======
+# SOC-Level-1-Lab
+
+A modern Security Information and Event Management (SIEM) dashboard built from scratch using vanilla JavaScript.
+
+This project simulates the workflow of a Security Operations Center (SOC), including event monitoring, threat detection, event correlation, threat intelligence and incident management.
+
+---
+
+## Features
+
+- Live Security Events
+- Threat Level Engine
+- Detection Rules
+- Event Correlation
+- Incident Management
+- System Health Monitoring
+- Threat Intelligence
+- Log Search
+- Log Filtering
+- Interactive Dashboard
+
+---
+
+## Technologies
+
+- HTML5
+- CSS3
+- JavaScript (ES Modules)
+- Chart.js (Level 6)
+
+---
+
+## Development Progress
+
+| Level | Feature | Status |
+|------|---------|:------:|
+| 01 | Dashboard Foundation | ✅ |
+| 02 | Detection Engine | ✅ |
+| 03 | Event Correlation | ✅ |
+| 04 | System Health | ✅ |
+| 05 | Analyst Workspace | ✅ |
+| 06 | Cyber Threat Intelligence | 🚧 |
+| 07 | Detection Rules | ⏳ |
+| 08 | Incident Response | ⏳ |
+| 09 | Threat Hunting | ⏳ |
+| 10 | SOC Automation | ⏳ |
+
+---
+
+## Documentation
+
+Detailed development logs are available in:
+
+```
+docs/development-log/
+```
+
+---
+
+## Project Goals
+
+Build a portfolio-quality SIEM demonstrating practical skills in:
+
+- Security Monitoring
+- Detection Engineering
+- Threat Intelligence
+- Incident Response
+- Threat Hunting
+- SOC Operations
+- JavaScript Architecture
+
+---
+
+## Current Status
+
+🚧 Currently implementing **Level 06 — Cyber Threat Intelligence**
+
+---
+
+## Author
+
+Charles Arsenault-Patry
+>>>>>>> Stashed changes
