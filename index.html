@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h2>SYS OPS</h2>
+
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="projects/soc-lab/index.html">SOC Lab</a>
+      <a href="projects/cyber-life-os/index.html">Dev</a>
+      <a href="projects/reality-os/index.html">Cyber</a>
+      <a href="projects/project-3/index.html">Projects</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <h1>Cyber Dashboard</h1>
+      <p>Status: ONLINE</p>
+<p id="threat">Threat Level: 0%</p>
+    </header>
+
+<section class="grid">
+
+<div class="card">
+  <button onclick="window.filterLevel('INFO')">INFO</button>
+  <button onclick="window.filterLevel('WARNING')">WARNING</button>
+  <button onclick="window.filterLevel('CRITICAL')">CRITICAL</button>
+  <button onclick="window.filterLevel('ALL')">ALL</button>
+</div>
+
+<div class="card">
+  <h3>Security Metrics</h3>
+
+  <p id="total-events">Total Events: 0</p>
+  <p id="info-count">INFO: 0</p>
+  <p id="warning-count">WARNING: 0</p>
+  <p id="critical-count">CRITICAL: 0</p>
+</div>
+
+<div class="card">
+  <h3>Log Search</h3>
+  <input id="log-search" placeholder="Search logs (e.g WARNING, firewall, auth)" />
+</div>
+
+  <div class="card">
+    <h3>SOC Monitoring</h3>
+    <div id="logs"></div>
+  </div>
+
+<div class="card" id="threat-intel">
+  <h3>Threat Intelligence</h3>
+
+  <div id="latest-attacks"></div>
+
+  <h4>Most Active Threat Groups</h4>
+
+  <div id="threat-groups"></div>
+</div>
+
+  <div class="card">Projects</div>
+<div class="card" id="system-health-card">
+  <h3>System Health</h3>
+  <div id="system-health"></div>
+</div>
+
+<div class="card">
+  <h3>Incidents</h3>
+  <div id="incidents"></div>
+</div>
+
+<div class="card">
+  <h3>Threat Level Timeline</h3>
+
+  <canvas id="threat-chart"></canvas>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

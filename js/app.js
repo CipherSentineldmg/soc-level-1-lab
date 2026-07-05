@@ -1,0 +1,57 @@
+import { Engine } from "./engine.js";
+import { UI } from "./ui.js";
+import { ThreatIntel } from "./threatIntel.js";
+import { ThreatChart } from "./chart.js";
+
+window.addEventListener("DOMContentLoaded", async () => {
+
+  console.log("SOC SYSTEM INITIALIZED");
+  ThreatChart.init();
+
+  await ThreatIntel.enrichTechniquesWithMitre();
+  UI.updateThreatIntel(ThreatIntel.getTopGroups());
+
+  const attacksContainer =
+    document.getElementById("latest-attacks");
+
+  const attacks = ThreatIntel.getLatestAttacks();
+
+  if (attacksContainer) {
+    attacksContainer.innerHTML = "";
+
+    attacks.forEach(attack => {
+      const p = document.createElement("p");
+      p.textContent = "• " + attack;
+      attacksContainer.appendChild(p);
+    });
+  }
+
+  let isRunning = false;
+
+  function runSOC() {
+
+    if (isRunning) return;
+    isRunning = true;
+
+    const event = Engine.generateEvent();
+
+    const alert = Engine.detectBruteForce();
+    const incident = Engine.detectIncident();
+
+    UI.addLog(event, Engine.getThreat());
+    UI.updateMetrics(Engine.getMetrics());
+
+    const health = Engine.updateSystemHealth();
+    UI.updateSystemHealth(health);
+
+    UI.updateIncidents(Engine.getIncidents());
+
+    if (alert) UI.addLog(alert, Engine.getThreat());
+    if (incident) UI.addLog(incident, Engine.getThreat());
+
+    isRunning = false;
+  }
+
+  runSOC();
+  setInterval(runSOC, 2500);
+});

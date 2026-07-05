@@ -1,0 +1,184 @@
+body {
+  margin: 0;
+  font-family: monospace;
+  background: #0a0f14;
+  color: #a5f3fc;
+}
+
+.layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  background: #111827;
+  padding: 20px;
+}
+.sidebar h2 {
+  margin-bottom: 20px;
+  color: #38bdf8;
+}
+.sidebar nav a {
+  display: block;
+  color: #e2e8f0;
+  text-decoration: none;
+  margin: 10px 0;
+}
+.sidebar nav a:hover {
+  color: #38bdf8;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+/* TOP BAR */
+.topbar {
+  background: #111827;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+/* CARDS (une seule définition, plus de doublons) */
+.card {
+  background: #0f172a;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  margin: 10px 0;
+  color: #a5f3fc;
+}
+
+/* LOGS */
+#logs {
+  max-height: 200px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 12px;
+}
+#logs p {
+  margin: 4px 0;
+  font-family: monospace;
+  font-size: 12px;
+  color: #a5f3fc;
+}
+
+/* SYSTEM HEALTH */
+#system-health {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ================= CTI THREAT FEED ================= */
+
+#threat-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.threat-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.threat-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.threat-card-header h3 {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 15px;
+}
+.threat-card-header .alias {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.threat-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.score-bar {
+  flex: 1;
+  height: 6px;
+  background: #1e293b;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.score-fill {
+  height: 100%;
+  background: #f87171;
+}
+.threat-score span {
+  font-size: 12px;
+  color: #a5f3fc;
+}
+
+.threat-meta {
+  font-size: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.threat-meta strong {
+  color: #94a3b8;
+}
+
+.threat-techniques,
+.threat-latest,
+.threat-sources {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.threat-techniques strong,
+.threat-sources strong {
+  display: block;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mitre-tag {
+  background: #1e293b;
+  color: #38bdf8;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: default;
+}
+.source-tag {
+  background: #1e293b;
+  color: #a5f3fc;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
