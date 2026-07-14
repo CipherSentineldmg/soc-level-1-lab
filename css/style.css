@@ -182,3 +182,85 @@ body {
   padding: 2px 6px;
   border-radius: 4px;
 }
+/* ================= LIVE CAMPAIGN FEED (OTX) ================= */
+
+.pulse-subtitle {
+  font-size: 11px;
+  color: #64748b;
+  margin: 0 0 10px 0;
+}
+
+#live-pulses {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.pulse-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.pulse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+.pulse-header h4 {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.pulse-date {
+  font-size: 10px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.pulse-desc {
+  font-size: 12px;
+  color: #a5f3fc;
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+.pulse-meta {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+.pulse-meta strong {
+  color: #64748b;
+}
+
+.pulse-tag,
+.pulse-family {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin: 2px 4px 2px 0;
+}
+.pulse-family {
+  background: #7f1d1d;
+  color: #fca5a5;
+}
+.pulse-tag {
+  background: #1e293b;
+  color: #38bdf8;
+}
+
+.pulse-empty {
+  font-size: 12px;
+  color: #64748b;
+  font-style: italic;
+}

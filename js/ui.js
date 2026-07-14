@@ -187,10 +187,53 @@ function filterLevel(level) {
 
 window.filterLevel = filterLevel;
 
+function updateLivePulses(pulses) {
+  const container = document.getElementById("live-pulses");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!pulses || pulses.length === 0) {
+    container.innerHTML = `<p class="pulse-empty">No live pulses available.</p>`;
+    return;
+  }
+
+  pulses.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "pulse-card";
+
+    const tagsHtml = (p.tags || [])
+      .map(t => `<span class="pulse-tag">${t}</span>`)
+      .join("");
+
+    const familiesHtml = (p.malware_families || [])
+      .map(f => `<span class="pulse-family">${f}</span>`)
+      .join("");
+
+    const date = p.created ? new Date(p.created).toLocaleDateString() : "";
+
+    card.innerHTML = `
+      <div class="pulse-header">
+        <h4>${p.name}</h4>
+        <span class="pulse-date">${date}</span>
+      </div>
+      <p class="pulse-desc">${p.description}</p>
+      <div class="pulse-meta">
+        <span><strong>Adversary:</strong> ${p.adversary}</span>
+        <span><strong>Indicators:</strong> ${p.indicator_count}</span>
+      </div>
+      <div class="tag-list">${familiesHtml}${tagsHtml}</div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
 return {
   addLog,
   updateMetrics,
   updateThreatIntel,
+  updateLivePulses,
   updateSystemHealth,
   updateIncidents,
   filterLogs,

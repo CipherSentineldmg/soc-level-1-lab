@@ -32,6 +32,18 @@ export const ThreatIntel = (() => {
     }
   }
 
+async function getLivePulses(limit = 5) {
+  try {
+    const res = await fetch(`http://localhost:8001/api/threat-intel/pulses?limit=${limit}`);
+    if (!res.ok) throw new Error(`Backend fetch failed: ${res.status}`);
+    const data = await res.json();
+    return data.pulses;
+  } catch (err) {
+    console.error("Live pulse fetch failed:", err);
+    return [];
+  }
+}
+
   const groups = [
 {
   name: "Lazarus Group",
@@ -58,7 +70,6 @@ export const ThreatIntel = (() => {
     "Steal cryptocurrency assets through social engineering and malware deployment.",
 
   techniques: [
-
     {
       id: "T1566.001",
       name: "Spearphishing Attachment",
@@ -96,51 +107,141 @@ export const ThreatIntel = (() => {
     "CrowdStrike"
   ]
 },
+{
+  name: "APT28",
+
+  alias: "Fancy Bear",
+
+  origin: "Russia",
+
+  type: "State-Sponsored APT",
+
+  threatLevel: "HIGH",
+
+  score: 88,
+
+  targetSectors: [
+    "Government",
+    "Military",
+    "NATO"
+  ],
+
+  campaign: "Operation Ghostwriter",
+
+  objective:
+    "Conduct influence operations and steal government credentials through phishing campaigns.",
+
+  techniques: [
+
     {
-      name: "APT28",
-      alias: "Fancy Bear",
-      type: "APT",
-      region: "Russia",
-      origin: "Russia",
-      target: "Government / Defense",
-      campaign: "Spearphishing Offensive",
-      techniques: [
-        { id: "T1566", name: "Phishing" },
-        { id: "T1059", name: "Command and Scripting Interpreter" }
-      ],
-      lastActivity: "Government spearphishing campaign",
-      score: 87,
-      sources: ["MITRE ATT&CK", "CISA"]
+      id: "T1566",
+      name: "Phishing",
+      tactic: "Initial Access"
     },
+
     {
-      name: "APT29",
-      alias: "Cozy Bear",
-      type: "APT",
-      region: "Russia",
-      origin: "Russia",
-      target: "Cloud Infrastructure",
-      campaign: "Cloud Intrusion Set",
-      techniques: [
-        { id: "T1078", name: "Valid Accounts" },
-        { id: "T1190", name: "Exploit Public-Facing Application" }
-      ],
-      lastActivity: "Cloud intrusion attempts detected",
-      score: 78,
-      sources: ["MITRE ATT&CK", "News"]
+      id: "T1204",
+      name: "User Execution",
+      tactic: "Execution"
+    },
+
+    {
+      id: "T1059",
+      name: "Command and Scripting Interpreter",
+      tactic: "Execution"
     }
+
+  ],
+
+  confidence: 89,
+
+  lastActivity:
+    "Government credential harvesting campaign observed",
+
+  malware: [
+    "X-Agent",
+    "Zebrocy",
+    "Sednit"
+  ],
+
+  sources: [
+    "MITRE ATT&CK",
+    "Microsoft",
+    "CISA"
+  ]
+},
+
+{
+  name: "APT29",
+
+  alias: "Cozy Bear",
+
+  origin: "Russia",
+
+  type: "State-Sponsored APT",
+
+  threatLevel: "MEDIUM",
+
+  score: 83,
+
+  targetSectors: [
+    "Government",
+    "Healthcare",
+    "Technology"
+  ],
+
+  campaign: "SolarWinds",
+
+  objective:
+    "Maintain long-term persistence inside high-value networks to collect strategic intelligence.",
+
+  techniques: [
+
+    {
+      id: "T1078",
+      name: "Valid Accounts",
+      tactic: "Persistence"
+    },
+
+    {
+      id: "T1190",
+      name: "Exploit Public-Facing Application",
+      tactic: "Initial Access"
+    },
+
+    {
+      id: "T1027",
+      name: "Obfuscated Files or Information",
+      tactic: "Defense Evasion"
+    }
+
+  ],
+
+  confidence: 85,
+
+  lastActivity:
+    "Cloud infrastructure reconnaissance detected",
+
+  malware: [
+    "SUNBURST",
+    "GoldMax",
+    "EnvyScout"
+  ],
+
+  sources: [
+    "MITRE ATT&CK",
+    "Microsoft",
+    "CISA"
+  ]
+},
+  
   ];
 
-  async function enrichTechniquesWithMitre() {
-    const index = await loadMitreData();
-    if (index.size === 0) return; // fallback already in place
+  async function enrichTechniquesWithMitre(techniques = []) {
+    if (!Array.isArray(techniques)) return [];
 
-    groups.forEach(g => {
-      g.techniques.forEach(t => {
-        if (index.has(t.id)) {
-          t.name = index.get(t.id); // overwrite with official MITRE name
-        }
-      });
-    });
+    const index = await loadMitreData();
+    return techniques.map(t => ({ ...t, name: index.get(t.id) || t.name }));
   }
 
   function getLatestAttacks() {
@@ -157,7 +258,8 @@ export const ThreatIntel = (() => {
     loadMitreData,
     enrichTechniquesWithMitre,
     getLatestAttacks,
-    getTopGroups
+    getTopGroups,
+    getLivePulses
   };
 
 })();

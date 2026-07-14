@@ -9,6 +9,13 @@ window.addEventListener("DOMContentLoaded", async () => {
   ThreatChart.init();
 
   await ThreatIntel.enrichTechniquesWithMitre();
+  async function refreshLivePulses() {
+  const pulses = await ThreatIntel.getLivePulses(5);
+  UI.updateLivePulses(pulses);
+}
+
+await refreshLivePulses();
+setInterval(refreshLivePulses, 60000);
   UI.updateThreatIntel(ThreatIntel.getTopGroups());
 
   const attacksContainer =
