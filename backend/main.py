@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from routers import logs, alerts, incidents
 from database import engine
 from models import Base
 import requests
@@ -8,7 +9,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Crée toutes les tables SQLite au démarrage
 Base.metadata.create_all(bind=engine)
 
 OTX_API_KEY = os.getenv("OTX_API_KEY")
@@ -25,6 +25,10 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["*"],
 )
+
+app.include_router(logs.router)
+app.include_router(alerts.router)
+app.include_router(incidents.router)
 
 @app.get("/")
 def root():
