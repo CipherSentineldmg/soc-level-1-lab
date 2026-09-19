@@ -99,12 +99,33 @@ function filterLevel(level) {
 
 window.filterLevel = filterLevel;
 
+function updateLivePulses(pulses) {
+  const container = document.getElementById("live-pulses");
+  if (!container) return;
+  container.innerHTML = "";
+  if (!pulses || pulses.length === 0) {
+    container.innerHTML = "<p>No live pulses available.</p>";
+    return;
+  }
+  pulses.forEach(pulse => {
+    const div = document.createElement("div");
+    div.style.cssText = "border-bottom:1px solid #1e2535;padding:.5rem 0;font-size:12px;";
+    div.innerHTML = `
+      <strong style="color:#00c2ff">${pulse.name}</strong><br>
+      <span style="color:#f59e0b">Adversary: ${pulse.adversary}</span><br>
+      <span style="color:#64748b">${pulse.description || "No description"}</span>
+    `;
+    container.appendChild(div);
+  });
+}
+
 function updateAlerts(alerts) {
   const container = document.getElementById("alerts-list");
   if (!container) return;
   container.innerHTML = "";
   alerts.forEach(alert => {
     const div = document.createElement("div");
+    div.style.cssText = "border-bottom:1px solid #1e2535;padding:.5rem 0;";
     const rule = document.createElement("div");
     rule.textContent = `Rule: ${alert.rule_triggered}`;
     const technique = document.createElement("div");
@@ -179,6 +200,7 @@ return {
   updateIncidents,
   filterLogs,
   filterLevel,
+  updateLivePulses,
   updateAlerts
 };
 
