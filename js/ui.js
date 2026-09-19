@@ -5,63 +5,40 @@ export const UI = (() => {
   const threat = document.getElementById("threat");
 
 function addLog(event, threatLevel) {
-
   const line = document.createElement("p");
-
   line.textContent = `[${event.level}] ${event.text}`;
-
   if (event.level === "CRITICAL") {
-
     document.body.style.background = "#120000";
-
     status.textContent = "Status: ALERT";
     status.style.color = "red";
-
     line.style.color = "red";
-  }
-
-  else if (event.level === "WARNING") {
-
+  } else if (event.level === "WARNING") {
     document.body.style.background = "#1a1a1a";
-
     status.textContent = "Status: DEGRADED";
     status.style.color = "orange";
-
     line.style.color = "orange";
-  }
-
-  else {
-
+  } else {
     document.body.style.background = "#0a0f14";
-
     status.textContent = "Status: ONLINE";
     status.style.color = "#a5f3fc";
-
     line.style.color = "#a5f3fc";
   }
-
   logs.appendChild(line);
-
   if (logs.children.length > 8) {
     logs.removeChild(logs.firstChild);
   }
-
   if (threat) {
     threat.textContent = `Threat Level: ${threatLevel}%`;
   }
 }
 
 function updateMetrics(metrics) {
-
   document.getElementById("total-events")
     .textContent = "Total Events: " + metrics.totalEvents;
-
   document.getElementById("info-count")
     .textContent = "INFO: " + metrics.infoCount;
-
   document.getElementById("warning-count")
     .textContent = "WARNING: " + metrics.warningCount;
-
   document.getElementById("critical-count")
     .textContent = "CRITICAL: " + metrics.criticalCount;
 }
@@ -69,64 +46,17 @@ function updateMetrics(metrics) {
 function updateThreatIntel(groups) {
   const container = document.getElementById("threat-groups");
   if (!container) return;
-
   container.innerHTML = "";
-
   groups.forEach(g => {
-    const card = document.createElement("div");
-    card.className = "threat-card";
-
-    const techniquesHtml = g.techniques
-      .map(t => `<span class="mitre-tag" title="${t.name}">${t.id}</span>`)
-      .join("");
-
-    const sourcesHtml = (g.sources || [])
-      .map(s => `<span class="source-tag">${s}</span>`)
-      .join("");
-
-    card.innerHTML = `
-      <div class="threat-card-header">
-        <h3>${g.name}</h3>
-        <span class="alias">${g.alias || ""}</span>
-      </div>
-
-      <div class="threat-score">
-        <div class="score-bar">
-          <div class="score-fill" style="width:${g.score}%"></div>
-        </div>
-        <span>${g.score.toFixed(0)}%</span>
-      </div>
-
-      <div class="threat-meta">
-        <div><strong>Origin:</strong> ${g.origin || g.region || "Unknown"}</div>
-        <div><strong>Target:</strong> ${g.target || "Unknown"}</div>
-        <div><strong>Campaign:</strong> ${g.campaign || "N/A"}</div>
-      </div>
-
-      <div class="threat-techniques">
-        <strong>MITRE Techniques</strong>
-        <div class="tag-list">${techniquesHtml}</div>
-      </div>
-
-      <div class="threat-latest">
-        <strong>Latest Intelligence</strong>
-        <p>${g.lastActivity}</p>
-      </div>
-
-      <div class="threat-sources">
-        <strong>Sources</strong>
-        <div class="tag-list">${sourcesHtml}</div>
-      </div>
-    `;
-
-    container.appendChild(card);
+    const li = document.createElement("li");
+    li.textContent = `${g.name} (${g.score.toFixed(0)}) - ${g.lastActivity}`;
+    container.appendChild(li);
   });
 }
-function updateSystemHealth(health) {
 
+function updateSystemHealth(health) {
   const el = document.getElementById("system-health");
   if (!el) return;
-
   el.innerHTML = `
     <div>CPU: ${health.cpu.toFixed(1)}%</div>
     <div>Memory: ${health.memory.toFixed(1)}%</div>
@@ -135,109 +65,121 @@ function updateSystemHealth(health) {
 }
 
 function updateIncidents(incidents) {
-
   const el = document.getElementById("incidents");
   if (!el) return;
-
   el.innerHTML = "";
-
   incidents.slice(-5).forEach(i => {
-
     const div = document.createElement("div");
-
-    div.textContent =
-      `[${i.level}] ${i.text}`;
-
+    div.textContent = `[${i.level}] ${i.text}`;
     div.style.color = "red";
-
     el.appendChild(div);
   });
 }
 
 function filterLogs(query) {
-
   const items = logs.querySelectorAll("p");
-
   items.forEach(item => {
-
     const match = item.textContent.toLowerCase()
       .includes(query.toLowerCase());
-
     item.style.display = match ? "block" : "none";
   });
 }
 
 function filterLevel(level) {
-
   const items = logs.querySelectorAll("p");
-
   items.forEach(item => {
-
     if (level === "ALL") {
       item.style.display = "block";
       return;
     }
-
     item.style.display =
-      item.textContent.includes(`[${level}]`)
-        ? "block"
-        : "none";
+      item.textContent.includes(`[${level}]`) ? "block" : "none";
   });
 }
 
 window.filterLevel = filterLevel;
 
-function updateLivePulses(pulses) {
-  const container = document.getElementById("live-pulses");
+function updateAlerts(alerts) {
+  const container = document.getElementById("alerts-list");
   if (!container) return;
-
   container.innerHTML = "";
-
-  if (!pulses || pulses.length === 0) {
-    container.innerHTML = `<p class="pulse-empty">No live pulses available.</p>`;
-    return;
-  }
-
-  pulses.forEach(p => {
-    const card = document.createElement("div");
-    card.className = "pulse-card";
-
-    const tagsHtml = (p.tags || [])
-      .map(t => `<span class="pulse-tag">${t}</span>`)
-      .join("");
-
-    const familiesHtml = (p.malware_families || [])
-      .map(f => `<span class="pulse-family">${f}</span>`)
-      .join("");
-
-    const date = p.created ? new Date(p.created).toLocaleDateString() : "";
-
-    card.innerHTML = `
-      <div class="pulse-header">
-        <h4>${p.name}</h4>
-        <span class="pulse-date">${date}</span>
-      </div>
-      <p class="pulse-desc">${p.description}</p>
-      <div class="pulse-meta">
-        <span><strong>Adversary:</strong> ${p.adversary}</span>
-        <span><strong>Indicators:</strong> ${p.indicator_count}</span>
-      </div>
-      <div class="tag-list">${familiesHtml}${tagsHtml}</div>
-    `;
-
-    container.appendChild(card);
+  alerts.forEach(alert => {
+    const div = document.createElement("div");
+    const rule = document.createElement("div");
+    rule.textContent = `Rule: ${alert.rule_triggered}`;
+    const technique = document.createElement("div");
+    technique.textContent = `MITRE Technique: ${alert.mitre_technique_id ?? "N/A"}`;
+    const alertStatus = document.createElement("div");
+    alertStatus.textContent = `Status: ${alert.status}`;
+    div.appendChild(rule);
+    div.appendChild(technique);
+    div.appendChild(alertStatus);
+    if (alert.mitre_technique_id !== null) {
+      const button = document.createElement("button");
+      button.textContent = "Playbook";
+      button.addEventListener("click", () => {
+        showPlaybook(alert.mitre_technique_id);
+      });
+      div.appendChild(button);
+    }
+    container.appendChild(div);
   });
+}
+
+async function showPlaybook(techniqueId) {
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8001/alerts/playbook/${techniqueId}`
+    );
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    const modal = document.createElement("div");
+    modal.style.cssText =
+      "position:fixed;" +
+      "top:50%;" +
+      "left:50%;" +
+      "transform:translate(-50%,-50%);" +
+      "background:#1a1a2e;" +
+      "border:1px solid #00c2ff;" +
+      "padding:2rem;" +
+      "z-index:9999;" +
+      "min-width:400px;" +
+      "max-width:600px;" +
+      "border-radius:8px;" +
+      "color:#e2e8f0;";
+    const title = document.createElement("h2");
+    title.textContent = `MITRE Playbook - ${techniqueId}`;
+    const steps = document.createElement("ol");
+    data.steps.forEach(step => {
+      const li = document.createElement("li");
+      li.textContent = step;
+      steps.appendChild(li);
+    });
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Fermer";
+    closeButton.addEventListener("click", () => {
+      modal.remove();
+    });
+    modal.appendChild(title);
+    modal.appendChild(steps);
+    modal.appendChild(closeButton);
+    document.body.appendChild(modal);
+  } catch (error) {
+    console.error("Playbook Error:", error);
+  }
 }
 
 return {
   addLog,
   updateMetrics,
   updateThreatIntel,
-  updateLivePulses,
   updateSystemHealth,
   updateIncidents,
   filterLogs,
-  filterLevel
+  filterLevel,
+  updateAlerts
 };
 
 })();

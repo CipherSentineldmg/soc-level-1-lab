@@ -2,6 +2,7 @@ import { Engine } from "./engine.js";
 import { UI } from "./ui.js";
 import { ThreatIntel } from "./threatIntel.js";
 import { ThreatChart } from "./chart.js";
+import { getAlerts } from "./api.js";
 
 window.addEventListener("DOMContentLoaded", async () => {
 
@@ -9,23 +10,22 @@ window.addEventListener("DOMContentLoaded", async () => {
   ThreatChart.init();
 
   await ThreatIntel.enrichTechniquesWithMitre();
-  async function refreshLivePulses() {
-  const pulses = await ThreatIntel.getLivePulses(5);
-  UI.updateLivePulses(pulses);
-}
 
-await refreshLivePulses();
-setInterval(refreshLivePulses, 60000);
+  async function refreshLivePulses() {
+    const pulses = await ThreatIntel.getLivePulses(5);
+    UI.updateLivePulses(pulses);
+  }
+
+  await refreshLivePulses();
+  setInterval(refreshLivePulses, 60000);
+
   UI.updateThreatIntel(ThreatIntel.getTopGroups());
 
-  const attacksContainer =
-    document.getElementById("latest-attacks");
-
+  const attacksContainer = document.getElementById("latest-attacks");
   const attacks = ThreatIntel.getLatestAttacks();
 
   if (attacksContainer) {
     attacksContainer.innerHTML = "";
-
     attacks.forEach(attack => {
       const p = document.createElement("p");
       p.textContent = "• " + attack;
@@ -36,12 +36,10 @@ setInterval(refreshLivePulses, 60000);
   let isRunning = false;
 
   function runSOC() {
-
     if (isRunning) return;
     isRunning = true;
 
     const event = Engine.generateEvent();
-
     const alert = Engine.detectBruteForce();
     const incident = Engine.detectIncident();
 
@@ -59,6 +57,19 @@ setInterval(refreshLivePulses, 60000);
     isRunning = false;
   }
 
+  async function refreshAlerts() {
+    try {
+      const alerts = await getAlerts({ limit: 10 });
+      UI.updateAlerts(alerts);
+    } catch (error) {
+      console.error("Alert Refresh Error:", error);
+    }
+  }
+
   runSOC();
   setInterval(runSOC, 2500);
+
+  refreshAlerts();
+  setInterval(refreshAlerts, 10000);
+
 });

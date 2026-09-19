@@ -29,7 +29,7 @@
     <header class="topbar">
       <h1>Cyber Dashboard</h1>
       <p>Status: ONLINE</p>
-<p id="threat">Threat Level: 0%</p>
+      <p id="threat">Threat Level: 0%</p>
     </header>
 
 <section class="grid">
@@ -43,7 +43,6 @@
 
 <div class="card">
   <h3>Security Metrics</h3>
-
   <p id="total-events">Total Events: 0</p>
   <p id="info-count">INFO: 0</p>
   <p id="warning-count">WARNING: 0</p>
@@ -55,27 +54,26 @@
   <input id="log-search" placeholder="Search logs (e.g WARNING, firewall, auth)" />
 </div>
 
-  <div class="card">
-    <h3>SOC Monitoring</h3>
-    <div id="logs"></div>
-  </div>
+<div class="card">
+  <h3>SOC Monitoring</h3>
+  <div id="logs"></div>
+</div>
 
 <div class="card" id="threat-intel">
   <h3>Threat Intelligence</h3>
-
   <div id="latest-attacks"></div>
-
   <h4>Most Active Threat Groups</h4>
-
   <div id="threat-groups"></div>
 </div>
 
- <div class="card" id="live-pulses-card">
+<div class="card" id="live-pulses-card">
   <h3>Live Campaign Feed (OTX)</h3>
   <p class="pulse-subtitle">Refreshes every 60 seconds</p>
   <div id="live-pulses"></div>
 </div>
- <div class="card">Projects</div>
+
+<div class="card">Projects</div>
+
 <div class="card" id="system-health-card">
   <h3>System Health</h3>
   <div id="system-health"></div>
@@ -87,10 +85,13 @@
 </div>
 
 <div class="card">
+  <h3>MITRE Alerts</h3>
+  <div id="alerts-list"></div>
+</div>
+
+<div class="card">
   <h3>Threat Level Timeline</h3>
-
   <canvas id="threat-chart"></canvas>
-
 </div>
 
 </section>
