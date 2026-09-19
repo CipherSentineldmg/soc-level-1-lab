@@ -45,6 +45,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
     UI.addLog(event, Engine.getThreat());
     UI.updateMetrics(Engine.getMetrics());
+    ThreatChart.update(Engine.getThreat());
 
     const health = Engine.updateSystemHealth();
     UI.updateSystemHealth(health);
