@@ -74,3 +74,11 @@ export async function patchIncidentStatus(id, status) {
     body: JSON.stringify({ status })
   });
 }
+
+export async function searchLogs(query) {
+  const params = new URLSearchParams({
+    q: query,
+    limit: 20
+  });
+  return request(`/logs/search?${params.toString()}`);
+}

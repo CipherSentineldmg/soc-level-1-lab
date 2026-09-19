@@ -2,7 +2,7 @@ import { Engine } from "./engine.js";
 import { UI } from "./ui.js";
 import { ThreatIntel } from "./threatIntel.js";
 import { ThreatChart } from "./chart.js";
-import { getAlerts } from "./api.js";
+import { getAlerts, searchLogs } from "./api.js";
 
 window.addEventListener("DOMContentLoaded", async () => {
 
@@ -38,23 +38,17 @@ window.addEventListener("DOMContentLoaded", async () => {
   function runSOC() {
     if (isRunning) return;
     isRunning = true;
-
     const event = Engine.generateEvent();
     const alert = Engine.detectBruteForce();
     const incident = Engine.detectIncident();
-
     UI.addLog(event, Engine.getThreat());
     UI.updateMetrics(Engine.getMetrics());
     ThreatChart.update(Engine.getThreat());
-
     const health = Engine.updateSystemHealth();
     UI.updateSystemHealth(health);
-
     UI.updateIncidents(Engine.getIncidents());
-
     if (alert) UI.addLog(alert, Engine.getThreat());
     if (incident) UI.addLog(incident, Engine.getThreat());
-
     isRunning = false;
   }
 
@@ -65,6 +59,23 @@ window.addEventListener("DOMContentLoaded", async () => {
     } catch (error) {
       console.error("Alert Refresh Error:", error);
     }
+  }
+
+  const logSearch = document.getElementById("log-search");
+  if (logSearch) {
+    logSearch.addEventListener("input", async (event) => {
+      const query = event.target.value.trim();
+      if (query.includes(":")) {
+        try {
+          const results = await searchLogs(query);
+          UI.displaySearchResults(results);
+        } catch (error) {
+          console.error("Advanced log search error:", error);
+        }
+      } else {
+        UI.filterLogs(query);
+      }
+    });
   }
 
   runSOC();

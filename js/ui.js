@@ -147,29 +147,39 @@ function updateAlerts(alerts) {
   });
 }
 
+function displaySearchResults(results) {
+  const container = document.getElementById("logs");
+  if (!container) return;
+  container.innerHTML = "";
+  if (!results || results.length === 0) {
+    const p = document.createElement("p");
+    p.textContent = "No results found.";
+    p.style.color = "#64748b";
+    container.appendChild(p);
+    return;
+  }
+  results.forEach(log => {
+    const p = document.createElement("p");
+    p.textContent = `[${log.severity}] ${log.source} — ${log.message}`;
+    if (log.severity === "CRITICAL") p.style.color = "red";
+    else if (log.severity === "WARNING") p.style.color = "orange";
+    else p.style.color = "#a5f3fc";
+    container.appendChild(p);
+  });
+}
+
 async function showPlaybook(techniqueId) {
   try {
     const response = await fetch(
       `http://127.0.0.1:8001/alerts/playbook/${techniqueId}`
     );
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const modal = document.createElement("div");
     modal.style.cssText =
-      "position:fixed;" +
-      "top:50%;" +
-      "left:50%;" +
-      "transform:translate(-50%,-50%);" +
-      "background:#1a1a2e;" +
-      "border:1px solid #00c2ff;" +
-      "padding:2rem;" +
-      "z-index:9999;" +
-      "min-width:400px;" +
-      "max-width:600px;" +
-      "border-radius:8px;" +
-      "color:#e2e8f0;";
+      "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);" +
+      "background:#1a1a2e;border:1px solid #00c2ff;padding:2rem;" +
+      "z-index:9999;min-width:400px;max-width:600px;border-radius:8px;color:#e2e8f0;";
     const title = document.createElement("h2");
     title.textContent = `MITRE Playbook - ${techniqueId}`;
     const steps = document.createElement("ol");
@@ -180,9 +190,7 @@ async function showPlaybook(techniqueId) {
     });
     const closeButton = document.createElement("button");
     closeButton.textContent = "Fermer";
-    closeButton.addEventListener("click", () => {
-      modal.remove();
-    });
+    closeButton.addEventListener("click", () => modal.remove());
     modal.appendChild(title);
     modal.appendChild(steps);
     modal.appendChild(closeButton);
@@ -201,7 +209,8 @@ return {
   filterLogs,
   filterLevel,
   updateLivePulses,
-  updateAlerts
+  updateAlerts,
+  displaySearchResults
 };
 
 })();
