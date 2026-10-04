@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from routers import logs, alerts, incidents
+from routers import logs, alerts, incidents, export
 from database import engine
 from models import Base
 import requests
@@ -29,6 +29,7 @@ app.add_middleware(
 app.include_router(logs.router)
 app.include_router(alerts.router)
 app.include_router(incidents.router)
+app.include_router(export.router)
 
 @app.get("/")
 def root():

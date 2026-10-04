@@ -14,7 +14,6 @@
 
   <aside class="sidebar">
     <h2>SYS OPS</h2>
-
     <nav>
       <a href="index.html">Dashboard</a>
       <a href="projects/soc-lab/index.html">SOC Lab</a>
@@ -87,6 +86,30 @@
 <div class="card">
   <h3>MITRE Alerts</h3>
   <div id="alerts-list"></div>
+</div>
+
+<div class="card">
+  <h3>Export Data</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
+    <a href="http://127.0.0.1:8001/export/logs/json" target="_blank">
+      <button>Logs JSON</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">
+      <button>Logs CSV</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/alerts/json" target="_blank">
+      <button>Alerts JSON</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">
+      <button>Alerts CSV</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/incidents/json" target="_blank">
+      <button>Incidents JSON</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">
+      <button>Incidents CSV</button>
+    </a>
+  </div>
 </div>
 
 <div class="card">
