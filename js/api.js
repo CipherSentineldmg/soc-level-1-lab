@@ -233,6 +233,49 @@ function demoRequest(endpoint, options) {
   throw new Error(`HTTP 404 - Not found (demo): ${method} ${path}`);
 }
 
+const EXPORT_COLUMNS = {
+  logs: ["id", "timestamp", "severity", "source", "message"],
+  alerts: ["id", "timestamp", "rule_triggered", "severity", "source_ip", "mitre_technique_id", "status"],
+  incidents: ["id", "created_at", "title", "description", "status"]
+};
+
+function csvCell(value) {
+  let text = value === null || value === undefined ? "" : String(value);
+  // Neutralise spreadsheet formula injection (=, +, -, @ at the start of a cell).
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+/* Demo-mode equivalent of GET /export/{resource}/{json|csv}: builds the file
+   in the browser from the in-memory store and triggers a download. */
+export function exportDemoData(resource, format) {
+  const columns = EXPORT_COLUMNS[resource];
+  if (!columns || !["json", "csv"].includes(format)) {
+    throw new Error(`Unsupported export: ${resource}/${format}`);
+  }
+  seedDemoData();
+  const rows = store[resource].map(item =>
+    Object.fromEntries(columns.map(c => [c, item[c] ?? null]))
+  );
+  let content;
+  let type;
+  if (format === "json") {
+    content = JSON.stringify(rows, null, 2);
+    type = "application/json";
+  } else {
+    content = [columns.join(","), ...rows.map(r => columns.map(c => csvCell(r[c])).join(","))].join("\n");
+    type = "text/csv";
+  }
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${resource}.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /* ------------------------------------------------------------------ */
 /* Transport                                                            */
 /* ------------------------------------------------------------------ */

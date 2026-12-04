@@ -1,3 +1,5 @@
+import { API_BASE, isDemoMode } from "./api.js";
+
 export const ThreatIntel = (() => {
 
   const MITRE_STIX_URL =
@@ -32,17 +34,38 @@ export const ThreatIntel = (() => {
     }
   }
 
-async function getLivePulses(limit = 5) {
-  try {
-    const res = await fetch(`http://localhost:8001/api/threat-intel/pulses?limit=${limit}`);
-    if (!res.ok) throw new Error(`Backend fetch failed: ${res.status}`);
-    const data = await res.json();
-    return data.pulses;
-  } catch (err) {
-    console.error("Live pulse fetch failed:", err);
-    return [];
+  // Illustrative placeholders shown ONLY when the backend (and its OTX proxy)
+  // is unavailable. Clearly labelled so they are never mistaken for live intel.
+  const SAMPLE_PULSES = [
+    {
+      name: "[Sample] Spearphishing campaign targeting finance",
+      adversary: "Lazarus Group",
+      description: "Simulated entry for demo mode. Run the backend with an OTX API key for live pulses."
+    },
+    {
+      name: "[Sample] Credential harvesting against government mail",
+      adversary: "APT28",
+      description: "Simulated entry for demo mode. Run the backend with an OTX API key for live pulses."
+    },
+    {
+      name: "[Sample] Cloud reconnaissance and valid-account abuse",
+      adversary: "APT29",
+      description: "Simulated entry for demo mode. Run the backend with an OTX API key for live pulses."
+    }
+  ];
+
+  async function getLivePulses(limit = 5) {
+    if (isDemoMode()) return SAMPLE_PULSES.slice(0, limit);
+    try {
+      const res = await fetch(`${API_BASE}/api/threat-intel/pulses?limit=${limit}`);
+      if (!res.ok) throw new Error(`Backend fetch failed: ${res.status}`);
+      const data = await res.json();
+      return data.pulses;
+    } catch (err) {
+      console.warn("Live pulse fetch failed, showing sample pulses:", err);
+      return SAMPLE_PULSES.slice(0, limit);
+    }
   }
-}
 
   const groups = [
 {

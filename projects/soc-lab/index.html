@@ -90,22 +90,22 @@
 <div class="card">
   <h3>Export Data</h3>
   <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
-    <a href="http://127.0.0.1:8001/export/logs/json" target="_blank">
+    <a data-export="logs" data-format="json" href="http://127.0.0.1:8001/export/logs/json" target="_blank">
       <button>Logs JSON</button>
     </a>
-    <a href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">
+    <a data-export="logs" data-format="csv" href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">
       <button>Logs CSV</button>
     </a>
-    <a href="http://127.0.0.1:8001/export/alerts/json" target="_blank">
+    <a data-export="alerts" data-format="json" href="http://127.0.0.1:8001/export/alerts/json" target="_blank">
       <button>Alerts JSON</button>
     </a>
-    <a href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">
+    <a data-export="alerts" data-format="csv" href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">
       <button>Alerts CSV</button>
     </a>
-    <a href="http://127.0.0.1:8001/export/incidents/json" target="_blank">
+    <a data-export="incidents" data-format="json" href="http://127.0.0.1:8001/export/incidents/json" target="_blank">
       <button>Incidents JSON</button>
     </a>
-    <a href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">
+    <a data-export="incidents" data-format="csv" href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">
       <button>Incidents CSV</button>
     </a>
   </div>

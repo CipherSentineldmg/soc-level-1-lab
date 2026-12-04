@@ -1,3 +1,5 @@
+import { getPlaybook } from "./api.js";
+
 export const UI = (() => {
 
   const logs = document.getElementById("logs");
@@ -108,13 +110,19 @@ function updateLivePulses(pulses) {
     return;
   }
   pulses.forEach(pulse => {
+    // OTX data is third-party content: build nodes with textContent, never innerHTML.
     const div = document.createElement("div");
     div.style.cssText = "border-bottom:1px solid #1e2535;padding:.5rem 0;font-size:12px;";
-    div.innerHTML = `
-      <strong style="color:#00c2ff">${pulse.name}</strong><br>
-      <span style="color:#f59e0b">Adversary: ${pulse.adversary}</span><br>
-      <span style="color:#64748b">${pulse.description || "No description"}</span>
-    `;
+    const name = document.createElement("strong");
+    name.style.color = "#00c2ff";
+    name.textContent = pulse.name ?? "Unnamed pulse";
+    const adversary = document.createElement("span");
+    adversary.style.color = "#f59e0b";
+    adversary.textContent = `Adversary: ${pulse.adversary || "Unknown"}`;
+    const description = document.createElement("span");
+    description.style.color = "#64748b";
+    description.textContent = pulse.description || "No description";
+    div.append(name, document.createElement("br"), adversary, document.createElement("br"), description);
     container.appendChild(div);
   });
 }
@@ -170,16 +178,12 @@ function displaySearchResults(results) {
 
 async function showPlaybook(techniqueId) {
   try {
-    const response = await fetch(
-      `http://127.0.0.1:8001/alerts/playbook/${techniqueId}`
-    );
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const data = await getPlaybook(techniqueId);
     const modal = document.createElement("div");
     modal.style.cssText =
       "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);" +
       "background:#1a1a2e;border:1px solid #00c2ff;padding:2rem;" +
-      "z-index:9999;min-width:400px;max-width:600px;border-radius:8px;color:#e2e8f0;";
+      "z-index:9999;width:min(600px,90vw);max-height:85vh;overflow:auto;border-radius:8px;color:#e2e8f0;";
     const title = document.createElement("h2");
     title.textContent = `MITRE Playbook - ${techniqueId}`;
     const steps = document.createElement("ol");
@@ -189,7 +193,7 @@ async function showPlaybook(techniqueId) {
       steps.appendChild(li);
     });
     const closeButton = document.createElement("button");
-    closeButton.textContent = "Fermer";
+    closeButton.textContent = "Close";
     closeButton.addEventListener("click", () => modal.remove());
     modal.appendChild(title);
     modal.appendChild(steps);
