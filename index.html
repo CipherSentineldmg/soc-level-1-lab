@@ -1,129 +1,158 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cyber Dashboard</title>
+  <title>Charles Arsenault-Patry — Aspiring SOC Analyst &amp; Developer</title>
+  <meta name="description" content="Portfolio of Charles Arsenault-Patry: a mini-SIEM with MITRE ATT&amp;CK mapping and investigation playbooks, plus other full-stack projects. Working toward SOC Level 1 and Purple Team roles.">
+  <meta property="og:title" content="Charles Arsenault-Patry — Aspiring SOC Analyst &amp; Developer">
+  <meta property="og:description" content="Mini-SIEM, MITRE ATT&amp;CK mapping, playbooks and full-stack projects.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..800;112,800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="./css/portfolio.css">
 </head>
-
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-<div class="layout">
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./index.html">C. Arsenault-Patry</a>
+      <nav aria-label="Primary">
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
 
-  <aside class="sidebar">
-    <h2>SYS OPS</h2>
-    <nav>
-      <a href="index.html">Dashboard</a>
-      <a href="projects/soc-lab/index.html">SOC Lab</a>
-      <a href="projects/cyber-life-os/index.html">Dev</a>
-      <a href="projects/reality-os/index.html">Cyber</a>
-      <a href="projects/project-3/index.html">Projects</a>
-    </nav>
-  </aside>
+  <main id="main">
+    <div class="wrap">
 
-  <main class="main">
+      <div class="hero">
+        <p class="eyebrow">Case file / Analyst profile</p>
+        <h1>Aspiring SOC analyst. I build my own detection tooling.</h1>
+        <p class="lede">I am working toward a Purple Team role. To understand how detection actually works, I build full-stack tools: a mini-SIEM that raises alerts, maps them to MITRE ATT&amp;CK and walks an analyst through the response.</p>
 
-    <header class="topbar">
-      <h1>Cyber Dashboard</h1>
-      <p>Status: ONLINE</p>
-      <p id="threat">Threat Level: 0%</p>
-    </header>
+        <dl class="case">
+          <div><dt>Target role</dt><dd>SOC Analyst L1, then Purple Team</dd></div>
+          <div><dt>Status</dt><dd>Open to SOC Level 1 opportunities</dd></div>
+          <div><dt>Stack</dt><dd>Python, FastAPI, JavaScript, SQL</dd></div>
+          <div><dt>Based in</dt><dd>Québec, Canada &middot; FR / EN / ES / DE</dd></div>
+        </dl>
 
-<section class="grid">
+        <div class="cta">
+          <a class="btn primary" href="./projects/soc-lab/index.html">Open the SOC dashboard</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
 
-<div class="card">
-  <button onclick="window.filterLevel('INFO')">INFO</button>
-  <button onclick="window.filterLevel('WARNING')">WARNING</button>
-  <button onclick="window.filterLevel('CRITICAL')">CRITICAL</button>
-  <button onclick="window.filterLevel('ALL')">ALL</button>
-</div>
+      <section id="projects" aria-labelledby="h-projects">
+        <h2 id="h-projects">Projects</h2>
 
-<div class="card">
-  <h3>Security Metrics</h3>
-  <p id="total-events">Total Events: 0</p>
-  <p id="info-count">INFO: 0</p>
-  <p id="warning-count">WARNING: 0</p>
-  <p id="critical-count">CRITICAL: 0</p>
-</div>
+        <div class="projects">
 
-<div class="card">
-  <h3>Log Search</h3>
-  <input id="log-search" placeholder="Search logs (e.g WARNING, firewall, auth)" />
-</div>
+          <article class="project live featured">
+            <div class="p-head">
+              <h3>SOC Level 1 Lab</h3>
+              <span class="chip">Live demo</span>
+            </div>
+            <p>A mini-SIEM that simulates a SOC workflow end to end: events come in, detection rules fire, alerts are correlated into incidents, and each alert carries its MITRE ATT&amp;CK technique and an investigation playbook.</p>
+            <ul>
+              <li>Detection rules (brute force) and multi-event correlation into incidents</li>
+              <li>MITRE ATT&amp;CK mapping on every alert, with step-by-step response playbooks</li>
+              <li>Query syntax such as <code>source:firewall AND level:CRITICAL</code></li>
+              <li>Live threat-intelligence feed (AlienVault OTX) and real-time threat timeline</li>
+              <li>REST API with SQLite persistence, JSON and CSV export</li>
+            </ul>
+            <ul class="stack" aria-label="Stack">
+              <li>FastAPI</li><li>SQLAlchemy</li><li>SQLite</li><li>JavaScript (ES modules)</li><li>Chart.js</li>
+            </ul>
+            <div class="links">
+              <a href="./projects/soc-lab/index.html">Open dashboard</a>
+              <a href="https://github.com/CipherSentineldmg/soc-level-1-lab" target="_blank" rel="noopener">Source code</a>
+            </div>
+          </article>
 
-<div class="card">
-  <h3>SOC Monitoring</h3>
-  <div id="logs"></div>
-</div>
+          <div class="cols">
+            <article class="project launch">
+              <div class="p-head">
+                <h3>RealtorFlow</h3>
+                <span class="chip">Launching</span>
+              </div>
+              <p>A browser tool for US residential real-estate agents: it generates listing titles, descriptions and hashtags, and includes a small CRM to track leads.</p>
+              <ul class="stack" aria-label="Stack">
+                <li>JavaScript</li><li>localStorage</li><li>Gumroad licensing</li>
+              </ul>
+              <div class="links">
+                <a href="https://ciphersentineldmg.github.io/RealtorFlow/" target="_blank" rel="noopener">Visit the site</a>
+                <a href="https://github.com/CipherSentineldmg/RealtorFlow" target="_blank" rel="noopener">Source code</a>
+              </div>
+            </article>
 
-<div class="card" id="threat-intel">
-  <h3>Threat Intelligence</h3>
-  <div id="latest-attacks"></div>
-  <h4>Most Active Threat Groups</h4>
-  <div id="threat-groups"></div>
-</div>
+            <article class="project dev">
+              <div class="p-head">
+                <h3>Axis</h3>
+                <span class="chip">In development</span>
+              </div>
+              <p>A self-development app that turns daily habits into an RPG-style progression system. Not public yet.</p>
+              <ul class="stack" aria-label="Stack">
+                <li>Web app</li><li>Gamification</li>
+              </ul>
+              <p class="note">No public link yet.</p>
+            </article>
+          </div>
 
-<div class="card" id="live-pulses-card">
-  <h3>Live Campaign Feed (OTX)</h3>
-  <p class="pulse-subtitle">Refreshes every 60 seconds</p>
-  <div id="live-pulses"></div>
-</div>
+        </div>
+      </section>
 
-<div class="card">Projects</div>
+      <section id="skills" aria-labelledby="h-skills">
+        <h2 id="h-skills">Skills</h2>
+        <div class="skills">
+          <div class="skill">
+            <h3>Security</h3>
+            <ul>
+              <li>SIEM concepts: detection, correlation, triage</li>
+              <li>MITRE ATT&amp;CK mapping</li>
+              <li>Incident response playbooks</li>
+              <li>Threat intelligence (OTX feeds)</li>
+            </ul>
+          </div>
+          <div class="skill">
+            <h3>Networking</h3>
+            <ul>
+              <li>TCP/IP, OSI model, DNS</li>
+              <li>Ports, protocols and traffic reading</li>
+              <li>Wireshark fundamentals</li>
+            </ul>
+          </div>
+          <div class="skill">
+            <h3>Development</h3>
+            <ul>
+              <li>Python, FastAPI, REST APIs</li>
+              <li>SQL, SQLite, SQLAlchemy</li>
+              <li>JavaScript, HTML, CSS</li>
+              <li>Git and GitHub</li>
+            </ul>
+          </div>
+        </div>
+        <p class="studying"><strong>Currently studying:</strong> TryHackMe SOC Level 1, Cisco Networking Basics, and preparing for CompTIA Security+ (SY0-701).</p>
+      </section>
 
-<div class="card" id="system-health-card">
-  <h3>System Health</h3>
-  <div id="system-health"></div>
-</div>
+      <section id="contact" class="contact" aria-labelledby="h-contact">
+        <h2 id="h-contact">Contact</h2>
+        <p>I am looking for a SOC Level 1 role. The quickest way to reach me is by email.</p>
+        <p><a class="mail" href="mailto:charles.soc@proton.me">charles.soc@proton.me</a></p>
+        <p><a href="https://github.com/CipherSentineldmg" target="_blank" rel="noopener">github.com/CipherSentineldmg</a></p>
+      </section>
 
-<div class="card">
-  <h3>Incidents</h3>
-  <div id="incidents"></div>
-</div>
+    </div>
+  </main>
 
-<div class="card">
-  <h3>MITRE Alerts</h3>
-  <div id="alerts-list"></div>
-</div>
-
-<div class="card">
-  <h3>Export Data</h3>
-  <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
-    <a href="http://127.0.0.1:8001/export/logs/json" target="_blank">
-      <button>Logs JSON</button>
-    </a>
-    <a href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">
-      <button>Logs CSV</button>
-    </a>
-    <a href="http://127.0.0.1:8001/export/alerts/json" target="_blank">
-      <button>Alerts JSON</button>
-    </a>
-    <a href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">
-      <button>Alerts CSV</button>
-    </a>
-    <a href="http://127.0.0.1:8001/export/incidents/json" target="_blank">
-      <button>Incidents JSON</button>
-    </a>
-    <a href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">
-      <button>Incidents CSV</button>
-    </a>
-  </div>
-</div>
-
-<div class="card">
-  <h3>Threat Level Timeline</h3>
-  <canvas id="threat-chart"></canvas>
-</div>
-
-</section>
-
-</main>
-
-</div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script type="module" src="js/app.js"></script>
-
+  <footer>
+    <div class="wrap">&copy; 2026 Charles Arsenault-Patry</div>
+  </footer>
 </body>
 </html>
