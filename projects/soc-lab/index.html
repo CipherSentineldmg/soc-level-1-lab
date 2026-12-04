@@ -2,16 +2,127 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>SOC Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC Lab — Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../css/style.css">
 </head>
 
 <body>
 
-  <h1>SOC Lab</h1>
+<div class="layout">
 
-  <p>Tu es dans la section SOC.</p>
+  <aside class="sidebar">
+    <h2>SYS OPS</h2>
+    <nav>
+      <a href="../../index.html">&larr; Portfolio</a>
+      <a href="index.html">SOC Lab</a>
+      <a href="https://ciphersentineldmg.github.io/RealtorFlow/" target="_blank" rel="noopener">RealtorFlow</a>
+      <a href="https://github.com/CipherSentineldmg/soc-level-1-lab" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </aside>
 
-  <a href="../../index.html">Retour Dashboard</a>
+  <main class="main">
+
+    <header class="topbar">
+      <h1>Cyber Dashboard</h1>
+      <p>Status: ONLINE</p>
+      <p id="threat">Threat Level: 0%</p>
+    </header>
+
+<section class="grid">
+
+<div class="card">
+  <button onclick="window.filterLevel('INFO')">INFO</button>
+  <button onclick="window.filterLevel('WARNING')">WARNING</button>
+  <button onclick="window.filterLevel('CRITICAL')">CRITICAL</button>
+  <button onclick="window.filterLevel('ALL')">ALL</button>
+</div>
+
+<div class="card">
+  <h3>Security Metrics</h3>
+  <p id="total-events">Total Events: 0</p>
+  <p id="info-count">INFO: 0</p>
+  <p id="warning-count">WARNING: 0</p>
+  <p id="critical-count">CRITICAL: 0</p>
+</div>
+
+<div class="card">
+  <h3>Log Search</h3>
+  <input id="log-search" placeholder="Search logs (e.g WARNING, firewall, auth)" />
+</div>
+
+<div class="card">
+  <h3>SOC Monitoring</h3>
+  <div id="logs"></div>
+</div>
+
+<div class="card" id="threat-intel">
+  <h3>Threat Intelligence</h3>
+  <div id="latest-attacks"></div>
+  <h4>Most Active Threat Groups</h4>
+  <div id="threat-groups"></div>
+</div>
+
+<div class="card" id="live-pulses-card">
+  <h3>Live Campaign Feed (OTX)</h3>
+  <p class="pulse-subtitle">Refreshes every 60 seconds</p>
+  <div id="live-pulses"></div>
+</div>
+
+<div class="card">Projects</div>
+
+<div class="card" id="system-health-card">
+  <h3>System Health</h3>
+  <div id="system-health"></div>
+</div>
+
+<div class="card">
+  <h3>Incidents</h3>
+  <div id="incidents"></div>
+</div>
+
+<div class="card">
+  <h3>MITRE Alerts</h3>
+  <div id="alerts-list"></div>
+</div>
+
+<div class="card">
+  <h3>Export Data</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
+    <a href="http://127.0.0.1:8001/export/logs/json" target="_blank">
+      <button>Logs JSON</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">
+      <button>Logs CSV</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/alerts/json" target="_blank">
+      <button>Alerts JSON</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">
+      <button>Alerts CSV</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/incidents/json" target="_blank">
+      <button>Incidents JSON</button>
+    </a>
+    <a href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">
+      <button>Incidents CSV</button>
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Threat Level Timeline</h3>
+  <canvas id="threat-chart"></canvas>
+</div>
+
+</section>
+
+</main>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="../../js/app.js"></script>
 
 </body>
 </html>
