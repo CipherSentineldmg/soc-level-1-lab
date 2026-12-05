@@ -1,128 +1,138 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SOC Lab — Dashboard</title>
+  <title>SOC Lab — Operations Console</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="../../css/style.css">
 </head>
 
 <body>
+<a class="skip" href="#console">Skip to console</a>
 
-<div class="layout">
-
-  <aside class="sidebar">
-    <h2>SYS OPS</h2>
-    <nav>
-      <a href="../../index.html">&larr; Portfolio</a>
-      <a href="index.html">SOC Lab</a>
-      <a href="https://ciphersentineldmg.github.io/RealtorFlow/" target="_blank" rel="noopener">RealtorFlow</a>
-      <a href="https://github.com/CipherSentineldmg/soc-level-1-lab" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <h1>Cyber Dashboard</h1>
-      <p>Status: ONLINE</p>
-      <p id="threat">Threat Level: 0%</p>
-    </header>
-
-<section class="grid">
-
-<div class="card">
-  <button onclick="window.filterLevel('INFO')">INFO</button>
-  <button onclick="window.filterLevel('WARNING')">WARNING</button>
-  <button onclick="window.filterLevel('CRITICAL')">CRITICAL</button>
-  <button onclick="window.filterLevel('ALL')">ALL</button>
-</div>
-
-<div class="card">
-  <h3>Security Metrics</h3>
-  <p id="total-events">Total Events: 0</p>
-  <p id="info-count">INFO: 0</p>
-  <p id="warning-count">WARNING: 0</p>
-  <p id="critical-count">CRITICAL: 0</p>
-</div>
-
-<div class="card">
-  <h3>Log Search</h3>
-  <input id="log-search" placeholder="Search logs (e.g WARNING, firewall, auth)" />
-</div>
-
-<div class="card">
-  <h3>SOC Monitoring</h3>
-  <div id="logs"></div>
-</div>
-
-<div class="card" id="threat-intel">
-  <h3>Threat Intelligence</h3>
-  <div id="latest-attacks"></div>
-  <h4>Most Active Threat Groups</h4>
-  <div id="threat-groups"></div>
-</div>
-
-<div class="card" id="live-pulses-card">
-  <h3>Live Campaign Feed (OTX)</h3>
-  <p class="pulse-subtitle">Refreshes every 60 seconds</p>
-  <div id="live-pulses"></div>
-</div>
-
-<div class="card">Projects</div>
-
-<div class="card" id="system-health-card">
-  <h3>System Health</h3>
-  <div id="system-health"></div>
-</div>
-
-<div class="card">
-  <h3>Incidents</h3>
-  <div id="incidents"></div>
-</div>
-
-<div class="card">
-  <h3>MITRE Alerts</h3>
-  <div id="alerts-list"></div>
-</div>
-
-<div class="card">
-  <h3>Export Data</h3>
-  <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
-    <a data-export="logs" data-format="json" href="http://127.0.0.1:8001/export/logs/json" target="_blank">
-      <button>Logs JSON</button>
-    </a>
-    <a data-export="logs" data-format="csv" href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">
-      <button>Logs CSV</button>
-    </a>
-    <a data-export="alerts" data-format="json" href="http://127.0.0.1:8001/export/alerts/json" target="_blank">
-      <button>Alerts JSON</button>
-    </a>
-    <a data-export="alerts" data-format="csv" href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">
-      <button>Alerts CSV</button>
-    </a>
-    <a data-export="incidents" data-format="json" href="http://127.0.0.1:8001/export/incidents/json" target="_blank">
-      <button>Incidents JSON</button>
-    </a>
-    <a data-export="incidents" data-format="csv" href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">
-      <button>Incidents CSV</button>
-    </a>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <h1>SOC Lab <span>/ Operations Console</span></h1>
+      <p class="sub">Simulated telemetry &middot; mini-SIEM</p>
+    </div>
   </div>
-</div>
+  <div class="top-right">
+    <span id="status" class="pill" data-state="online">ONLINE</span>
+    <span id="clock" class="clock" aria-hidden="true">--:--:-- UTC</span>
+    <nav aria-label="Site">
+      <a href="../../index.html">&larr; Portfolio</a>
+      <a href="https://github.com/CipherSentineldmg/soc-level-1-lab" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://ciphersentineldmg.github.io/RealtorFlow/" target="_blank" rel="noopener">RealtorFlow</a>
+    </nav>
+  </div>
+</header>
 
-<div class="card">
-  <h3>Threat Level Timeline</h3>
-  <canvas id="threat-chart"></canvas>
-</div>
+<main id="console" class="console">
 
-</section>
+  <!-- Row 1: posture -->
+  <section class="panel p-gauge" aria-labelledby="t-threat">
+    <h2 id="t-threat">Threat level</h2>
+    <svg id="gauge" class="gauge" viewBox="0 0 200 120" role="img" aria-label="Threat level 0 percent"></svg>
+    <p class="gauge-read"><span id="threat">0%</span><small>current</small></p>
+  </section>
+
+  <section class="panel p-donut" aria-labelledby="t-class">
+    <h2 id="t-class">Event classification</h2>
+    <div class="donut-wrap">
+      <svg id="donut" class="donut" viewBox="0 0 140 140" role="img" aria-label="Events by severity"></svg>
+      <ul class="legend">
+        <li><i class="dot info"></i><span>INFO</span><b id="info-count">0</b></li>
+        <li><i class="dot warning"></i><span>WARNING</span><b id="warning-count">0</b></li>
+        <li><i class="dot critical"></i><span>CRITICAL</span><b id="critical-count">0</b></li>
+        <li class="total"><span>TOTAL</span><b id="total-events">0</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel p-sources" aria-labelledby="t-src">
+    <h2 id="t-src">Top log sources</h2>
+    <ul id="sources" class="bars"></ul>
+  </section>
+
+  <section class="panel p-health" aria-labelledby="t-health">
+    <h2 id="t-health">System health</h2>
+    <div id="system-health" class="health"></div>
+  </section>
+
+  <!-- Row 2: trend + coverage -->
+  <section class="panel p-trend" aria-labelledby="t-trend">
+    <h2 id="t-trend">Threat level timeline</h2>
+    <div class="chart-box"><canvas id="threat-chart"></canvas></div>
+  </section>
+
+  <section class="panel p-coverage" aria-labelledby="t-cov">
+    <h2 id="t-cov">MITRE ATT&amp;CK coverage <small>techniques with a detection rule and playbook</small></h2>
+    <div id="coverage" class="coverage"></div>
+  </section>
+
+  <!-- Row 3: stream + alerts -->
+  <section class="panel p-stream" aria-labelledby="t-stream">
+    <h2 id="t-stream">Event stream</h2>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter by severity">
+        <button type="button" data-level="ALL" aria-pressed="true">ALL</button>
+        <button type="button" data-level="INFO" aria-pressed="false">INFO</button>
+        <button type="button" data-level="WARNING" aria-pressed="false">WARNING</button>
+        <button type="button" data-level="CRITICAL" aria-pressed="false">CRITICAL</button>
+      </div>
+      <label class="search">
+        <span class="sr">Search logs</span>
+        <input id="log-search" placeholder="Search, or query: source:firewall AND level:CRITICAL" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+    <div id="logs" class="stream" aria-live="off"></div>
+  </section>
+
+  <section class="panel p-alerts" aria-labelledby="t-alerts">
+    <h2 id="t-alerts">Alerts <small>mapped to MITRE ATT&amp;CK</small></h2>
+    <div id="alerts-list" class="alerts"></div>
+  </section>
+
+  <!-- Row 4: incidents + intel -->
+  <section class="panel p-incidents" aria-labelledby="t-inc">
+    <h2 id="t-inc">Incidents</h2>
+    <div id="incidents" class="incidents"></div>
+  </section>
+
+  <section class="panel p-intel" id="threat-intel" aria-labelledby="t-intel">
+    <h2 id="t-intel">Threat group profiles <small>curated reference, not live</small></h2>
+    <ul id="threat-groups" class="groups"></ul>
+    <h3>Reference notes</h3>
+    <div id="latest-attacks" class="notes"></div>
+  </section>
+
+  <section class="panel p-otx" id="live-pulses-card" aria-labelledby="t-otx">
+    <h2 id="t-otx">Campaign feed <small>AlienVault OTX &middot; refreshes every 60 s</small></h2>
+    <div id="live-pulses" class="pulses"></div>
+  </section>
+
+  <!-- Row 5: export -->
+  <section class="panel p-export" aria-labelledby="t-exp">
+    <h2 id="t-exp">Export</h2>
+    <div class="export">
+      <a data-export="logs" data-format="json" href="http://127.0.0.1:8001/export/logs/json" target="_blank" rel="noopener">Logs JSON</a>
+      <a data-export="logs" data-format="csv" href="http://127.0.0.1:8001/export/logs/csv" download="logs.csv">Logs CSV</a>
+      <a data-export="alerts" data-format="json" href="http://127.0.0.1:8001/export/alerts/json" target="_blank" rel="noopener">Alerts JSON</a>
+      <a data-export="alerts" data-format="csv" href="http://127.0.0.1:8001/export/alerts/csv" download="alerts.csv">Alerts CSV</a>
+      <a data-export="incidents" data-format="json" href="http://127.0.0.1:8001/export/incidents/json" target="_blank" rel="noopener">Incidents JSON</a>
+      <a data-export="incidents" data-format="csv" href="http://127.0.0.1:8001/export/incidents/csv" download="incidents.csv">Incidents CSV</a>
+    </div>
+  </section>
 
 </main>
 
-</div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script type="module" src="../../js/app.js"></script>
-
 </body>
 </html>

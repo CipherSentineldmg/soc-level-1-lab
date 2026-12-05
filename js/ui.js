@@ -3,218 +3,299 @@ import { getPlaybook } from "./api.js";
 export const UI = (() => {
 
   const logs = document.getElementById("logs");
-  const status = document.querySelector("header p");
-  const threat = document.getElementById("threat");
+  const statusEl = document.getElementById("status");
+  const threatEl = document.getElementById("threat");
 
-function addLog(event, threatLevel) {
-  const line = document.createElement("p");
-  line.textContent = `[${event.level}] ${event.text}`;
-  if (event.level === "CRITICAL") {
-    document.body.style.background = "#120000";
-    status.textContent = "Status: ALERT";
-    status.style.color = "red";
-    line.style.color = "red";
-  } else if (event.level === "WARNING") {
-    document.body.style.background = "#1a1a1a";
-    status.textContent = "Status: DEGRADED";
-    status.style.color = "orange";
-    line.style.color = "orange";
-  } else {
-    document.body.style.background = "#0a0f14";
-    status.textContent = "Status: ONLINE";
-    status.style.color = "#a5f3fc";
-    line.style.color = "#a5f3fc";
+  const MAX_LINES = 60;
+  let activeLevel = "ALL";
+  let activeQuery = "";
+  let searchMode = false; // true while #logs holds server-side search results
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
   }
-  logs.appendChild(line);
-  if (logs.children.length > 8) {
-    logs.removeChild(logs.firstChild);
+
+  function clock(ts) {
+    const d = ts ? new Date(ts) : new Date();
+    return Number.isNaN(d.getTime()) ? "--:--:--" : d.toISOString().slice(11, 19);
   }
-  if (threat) {
-    threat.textContent = `Threat Level: ${threatLevel}%`;
+
+  /* ---------- event stream ---------- */
+
+  function makeLogLine(level, text, ts, source) {
+    const line = el("p", `log ${String(level).toLowerCase()}`);
+    line.dataset.level = level;
+    line.dataset.source = source || "";
+    line.appendChild(el("span", "t", clock(ts)));
+    line.appendChild(el("span", "lv", level));
+    line.appendChild(el("span", "tx", text));
+    return line;
   }
-}
 
-function updateMetrics(metrics) {
-  document.getElementById("total-events")
-    .textContent = "Total Events: " + metrics.totalEvents;
-  document.getElementById("info-count")
-    .textContent = "INFO: " + metrics.infoCount;
-  document.getElementById("warning-count")
-    .textContent = "WARNING: " + metrics.warningCount;
-  document.getElementById("critical-count")
-    .textContent = "CRITICAL: " + metrics.criticalCount;
-}
+  function isVisible(line) {
+    const levelOk = activeLevel === "ALL" || line.dataset.level === activeLevel;
+    const queryOk = !activeQuery ||
+      line.textContent.toLowerCase().includes(activeQuery) ||
+      line.dataset.source.toLowerCase().includes(activeQuery);
+    return levelOk && queryOk;
+  }
 
-function updateThreatIntel(groups) {
-  const container = document.getElementById("threat-groups");
-  if (!container) return;
-  container.innerHTML = "";
-  groups.forEach(g => {
-    const li = document.createElement("li");
-    li.textContent = `${g.name} (${g.score.toFixed(0)}) - ${g.lastActivity}`;
-    container.appendChild(li);
-  });
-}
+  function applyFilters() {
+    logs.querySelectorAll(".log").forEach(line => {
+      line.hidden = !isVisible(line);
+    });
+  }
 
-function updateSystemHealth(health) {
-  const el = document.getElementById("system-health");
-  if (!el) return;
-  el.innerHTML = `
-    <div>CPU: ${health.cpu.toFixed(1)}%</div>
-    <div>Memory: ${health.memory.toFixed(1)}%</div>
-    <div>Load: ${health.load.toFixed(1)}%</div>
-  `;
-}
+  function addLog(event, threatLevel) {
+    if (statusEl) {
+      const state = threatLevel >= 70 ? "alert" : threatLevel >= 40 ? "degraded" : "online";
+      statusEl.dataset.state = state;
+      statusEl.textContent = state === "alert" ? "ALERT" : state === "degraded" ? "DEGRADED" : "ONLINE";
+    }
+    if (threatEl) threatEl.textContent = `${Math.round(threatLevel)}%`;
 
-function updateIncidents(incidents) {
-  const el = document.getElementById("incidents");
-  if (!el) return;
-  el.innerHTML = "";
-  incidents.slice(-5).forEach(i => {
-    const div = document.createElement("div");
-    div.textContent = `[${i.level}] ${i.text}`;
-    div.style.color = "red";
-    el.appendChild(div);
-  });
-}
+    if (searchMode) return; // do not mix live lines into search results
 
-function filterLogs(query) {
-  const items = logs.querySelectorAll("p");
-  items.forEach(item => {
-    const match = item.textContent.toLowerCase()
-      .includes(query.toLowerCase());
-    item.style.display = match ? "block" : "none";
-  });
-}
+    const nearBottom = logs.scrollHeight - logs.scrollTop - logs.clientHeight < 40;
+    const line = makeLogLine(event.level, event.text, event.timestamp, event.source);
+    line.hidden = !isVisible(line);
+    logs.appendChild(line);
+    while (logs.children.length > MAX_LINES) logs.removeChild(logs.firstChild);
+    if (nearBottom) logs.scrollTop = logs.scrollHeight;
+  }
 
-function filterLevel(level) {
-  const items = logs.querySelectorAll("p");
-  items.forEach(item => {
-    if (level === "ALL") {
-      item.style.display = "block";
+  function filterLogs(query) {
+    if (searchMode) {
+      // Leaving advanced search: drop the search results and resume the live stream.
+      searchMode = false;
+      logs.replaceChildren();
+    }
+    activeQuery = query.trim().toLowerCase();
+    applyFilters();
+  }
+
+  function filterLevel(level) {
+    activeLevel = level;
+    document.querySelectorAll(".filters button").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.level === level));
+    });
+    applyFilters();
+  }
+
+  function displaySearchResults(results) {
+    if (!logs) return;
+    searchMode = true;
+    logs.replaceChildren();
+    if (!results || results.length === 0) {
+      logs.appendChild(el("p", "empty", "No results found."));
       return;
     }
-    item.style.display =
-      item.textContent.includes(`[${level}]`) ? "block" : "none";
-  });
-}
-
-window.filterLevel = filterLevel;
-
-function updateLivePulses(pulses) {
-  const container = document.getElementById("live-pulses");
-  if (!container) return;
-  container.innerHTML = "";
-  if (!pulses || pulses.length === 0) {
-    container.innerHTML = "<p>No live pulses available.</p>";
-    return;
-  }
-  pulses.forEach(pulse => {
-    // OTX data is third-party content: build nodes with textContent, never innerHTML.
-    const div = document.createElement("div");
-    div.style.cssText = "border-bottom:1px solid #1e2535;padding:.5rem 0;font-size:12px;";
-    const name = document.createElement("strong");
-    name.style.color = "#00c2ff";
-    name.textContent = pulse.name ?? "Unnamed pulse";
-    const adversary = document.createElement("span");
-    adversary.style.color = "#f59e0b";
-    adversary.textContent = `Adversary: ${pulse.adversary || "Unknown"}`;
-    const description = document.createElement("span");
-    description.style.color = "#64748b";
-    description.textContent = pulse.description || "No description";
-    div.append(name, document.createElement("br"), adversary, document.createElement("br"), description);
-    container.appendChild(div);
-  });
-}
-
-function updateAlerts(alerts) {
-  const container = document.getElementById("alerts-list");
-  if (!container) return;
-  container.innerHTML = "";
-  alerts.forEach(alert => {
-    const div = document.createElement("div");
-    div.style.cssText = "border-bottom:1px solid #1e2535;padding:.5rem 0;";
-    const rule = document.createElement("div");
-    rule.textContent = `Rule: ${alert.rule_triggered}`;
-    const technique = document.createElement("div");
-    technique.textContent = `MITRE Technique: ${alert.mitre_technique_id ?? "N/A"}`;
-    const alertStatus = document.createElement("div");
-    alertStatus.textContent = `Status: ${alert.status}`;
-    div.appendChild(rule);
-    div.appendChild(technique);
-    div.appendChild(alertStatus);
-    if (alert.mitre_technique_id !== null) {
-      const button = document.createElement("button");
-      button.textContent = "Playbook";
-      button.addEventListener("click", () => {
-        showPlaybook(alert.mitre_technique_id);
-      });
-      div.appendChild(button);
-    }
-    container.appendChild(div);
-  });
-}
-
-function displaySearchResults(results) {
-  const container = document.getElementById("logs");
-  if (!container) return;
-  container.innerHTML = "";
-  if (!results || results.length === 0) {
-    const p = document.createElement("p");
-    p.textContent = "No results found.";
-    p.style.color = "#64748b";
-    container.appendChild(p);
-    return;
-  }
-  results.forEach(log => {
-    const p = document.createElement("p");
-    p.textContent = `[${log.severity}] ${log.source} — ${log.message}`;
-    if (log.severity === "CRITICAL") p.style.color = "red";
-    else if (log.severity === "WARNING") p.style.color = "orange";
-    else p.style.color = "#a5f3fc";
-    container.appendChild(p);
-  });
-}
-
-async function showPlaybook(techniqueId) {
-  try {
-    const data = await getPlaybook(techniqueId);
-    const modal = document.createElement("div");
-    modal.style.cssText =
-      "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);" +
-      "background:#1a1a2e;border:1px solid #00c2ff;padding:2rem;" +
-      "z-index:9999;width:min(600px,90vw);max-height:85vh;overflow:auto;border-radius:8px;color:#e2e8f0;";
-    const title = document.createElement("h2");
-    title.textContent = `MITRE Playbook - ${techniqueId}`;
-    const steps = document.createElement("ol");
-    data.steps.forEach(step => {
-      const li = document.createElement("li");
-      li.textContent = step;
-      steps.appendChild(li);
+    results.forEach(log => {
+      logs.appendChild(
+        makeLogLine(log.severity, `${log.source} — ${log.message}`, log.timestamp, log.source)
+      );
     });
-    const closeButton = document.createElement("button");
-    closeButton.textContent = "Close";
-    closeButton.addEventListener("click", () => modal.remove());
-    modal.appendChild(title);
-    modal.appendChild(steps);
-    modal.appendChild(closeButton);
-    document.body.appendChild(modal);
-  } catch (error) {
-    console.error("Playbook Error:", error);
   }
-}
 
-return {
-  addLog,
-  updateMetrics,
-  updateThreatIntel,
-  updateSystemHealth,
-  updateIncidents,
-  filterLogs,
-  filterLevel,
-  updateLivePulses,
-  updateAlerts,
-  displaySearchResults
-};
+  /* ---------- counters ---------- */
+
+  function updateMetrics(metrics) {
+    const set = (id, value) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = String(value);
+    };
+    set("total-events", metrics.totalEvents);
+    set("info-count", metrics.infoCount);
+    set("warning-count", metrics.warningCount);
+    set("critical-count", metrics.criticalCount);
+  }
+
+  /* ---------- system health ---------- */
+
+  const meters = {};
+
+  function ensureMeters(container) {
+    ["CPU", "Memory", "Load"].forEach(name => {
+      if (meters[name]) return;
+      const wrap = el("div", "meter");
+      const head = el("div", "meter-head");
+      const label = el("span", "", name.toUpperCase());
+      const value = el("b", "", "0%");
+      head.append(label, value);
+      const track = el("div", "meter-track");
+      const fill = el("div", "meter-fill");
+      track.appendChild(fill);
+      wrap.append(head, track);
+      container.appendChild(wrap);
+      meters[name] = { value, fill };
+    });
+  }
+
+  function updateSystemHealth(health) {
+    const container = document.getElementById("system-health");
+    if (!container) return;
+    ensureMeters(container);
+    const values = { CPU: health.cpu, Memory: health.memory, Load: health.load };
+    Object.entries(values).forEach(([name, v]) => {
+      const m = meters[name];
+      m.value.textContent = `${v.toFixed(1)}%`;
+      m.fill.style.width = `${Math.max(0, Math.min(100, v))}%`;
+      m.fill.className = `meter-fill${v >= 80 ? " hot" : v >= 60 ? " warm" : ""}`;
+    });
+  }
+
+  /* ---------- incidents ---------- */
+
+  function updateIncidents(incidents) {
+    const container = document.getElementById("incidents");
+    if (!container) return;
+    container.replaceChildren();
+    if (!incidents.length) {
+      container.appendChild(el("p", "empty", "No incidents correlated yet."));
+      return;
+    }
+    incidents.slice(-5).reverse().forEach(i => {
+      const row = el("div", "incident");
+      row.appendChild(el("span", "it", i.text));
+      const d = i.details || {};
+      const meta = `${clock(i.timestamp)} UTC · ${d.warnings ?? "?"} warnings, ${d.criticals ?? "?"} critical`;
+      row.appendChild(el("span", "im", meta));
+      container.appendChild(row);
+    });
+  }
+
+  /* ---------- threat intelligence ---------- */
+
+  function updateThreatIntel(groups) {
+    const list = document.getElementById("threat-groups");
+    if (!list) return;
+    list.replaceChildren();
+    groups.forEach(g => {
+      const li = el("li", "group");
+      li.appendChild(el("span", "gname", g.name));
+      li.appendChild(el("span", "gscore", `score ${g.score.toFixed(0)}`));
+      const track = el("span", "bar-track");
+      const fill = el("span", "bar-fill");
+      fill.style.width = `${Math.max(0, Math.min(100, g.score))}%`;
+      track.appendChild(fill);
+      li.appendChild(track);
+      list.appendChild(li);
+    });
+  }
+
+  function updateLivePulses(pulses) {
+    const container = document.getElementById("live-pulses");
+    if (!container) return;
+    container.replaceChildren();
+    if (!pulses || pulses.length === 0) {
+      container.appendChild(el("p", "empty", "No live pulses available."));
+      return;
+    }
+    pulses.forEach(pulse => {
+      // OTX data is third-party content: textContent only, never innerHTML.
+      const card = el("div", "pulse");
+      card.appendChild(el("span", "pn", pulse.name ?? "Unnamed pulse"));
+      card.appendChild(el("span", "pa", `Adversary: ${pulse.adversary || "Unknown"}`));
+      card.appendChild(el("span", "pd", pulse.description || "No description"));
+      container.appendChild(card);
+    });
+  }
+
+  /* ---------- alerts + playbook ---------- */
+
+  function updateAlerts(alerts) {
+    const container = document.getElementById("alerts-list");
+    if (!container) return;
+    container.replaceChildren();
+    if (!alerts.length) {
+      container.appendChild(el("p", "empty", "No alerts yet."));
+      return;
+    }
+    alerts.forEach(alert => {
+      const row = el("div", "alert-row");
+      row.dataset.sev = alert.severity;
+      row.appendChild(el("span", `chip ${alert.severity}`, alert.severity));
+      row.appendChild(el("span", "rule", alert.rule_triggered));
+
+      if (alert.mitre_technique_id) {
+        const btn = el("button", "btn", "Playbook");
+        btn.type = "button";
+        btn.addEventListener("click", () => showPlaybook(alert.mitre_technique_id, btn));
+        row.appendChild(btn);
+      } else {
+        row.appendChild(el("span"));
+      }
+
+      const meta = el("div", "meta");
+      meta.appendChild(el("span", `chip tech`, alert.mitre_technique_id ?? "No technique"));
+      meta.appendChild(el("span", "", `status: ${alert.status}`));
+      meta.appendChild(el("span", "", `${clock(alert.timestamp)} UTC`));
+      row.appendChild(meta);
+      container.appendChild(row);
+    });
+  }
+
+  async function showPlaybook(techniqueId, opener) {
+    let steps = null;
+    try {
+      const data = await getPlaybook(techniqueId);
+      steps = data.steps;
+    } catch (error) {
+      console.error("Playbook Error:", error);
+    }
+
+    const backdrop = el("div", "modal-backdrop");
+    const modal = el("div", "modal");
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "playbook-title");
+
+    modal.appendChild(el("p", "mk", "Response playbook"));
+    const title = el("h2", "", techniqueId);
+    title.id = "playbook-title";
+    modal.appendChild(title);
+
+    if (steps) {
+      const ol = el("ol");
+      steps.forEach(step => ol.appendChild(el("li", "", step)));
+      modal.appendChild(ol);
+    } else {
+      modal.appendChild(el("p", "empty", "Playbook unavailable."));
+    }
+
+    const close = el("button", "btn", "Close");
+    close.type = "button";
+    modal.appendChild(close);
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+
+    const dismiss = () => {
+      backdrop.remove();
+      document.removeEventListener("keydown", onKey);
+      if (opener && opener.isConnected) opener.focus();
+    };
+    const onKey = e => { if (e.key === "Escape") dismiss(); };
+    document.addEventListener("keydown", onKey);
+    close.addEventListener("click", dismiss);
+    backdrop.addEventListener("click", e => { if (e.target === backdrop) dismiss(); });
+    close.focus();
+  }
+
+  return {
+    addLog,
+    updateMetrics,
+    updateThreatIntel,
+    updateSystemHealth,
+    updateIncidents,
+    filterLogs,
+    filterLevel,
+    updateLivePulses,
+    updateAlerts,
+    displaySearchResults,
+    showPlaybook
+  };
 
 })();
