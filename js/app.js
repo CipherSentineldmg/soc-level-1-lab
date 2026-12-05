@@ -1,12 +1,15 @@
 import { Engine } from "./engine.js";
 import { UI } from "./ui.js";
+import { Panels } from "./panels.js";
 import { ThreatIntel } from "./threatIntel.js";
 import { ThreatChart } from "./chart.js";
 import { getAlerts, searchLogs, isDemoMode, exportDemoData } from "./api.js";
 
-window.addEventListener("DOMContentLoaded", async () => {
+window.addEventListener("DOMContentLoaded", () => {
 
   console.log("SOC SYSTEM INITIALIZED");
+
+  Panels.init();
   ThreatChart.init();
 
   // Export links point at the backend. In demo mode there is none, so build the file locally.
@@ -17,28 +20,29 @@ window.addEventListener("DOMContentLoaded", async () => {
     exportDemoData(link.dataset.export, link.dataset.format);
   });
 
-  await ThreatIntel.enrichTechniquesWithMitre();
+  // Severity filter buttons.
+  document.querySelectorAll(".filters button").forEach(button => {
+    button.addEventListener("click", () => UI.filterLevel(button.dataset.level));
+  });
 
-  async function refreshLivePulses() {
-    const pulses = await ThreatIntel.getLivePulses(5);
-    UI.updateLivePulses(pulses);
+  // Curated threat-group reference panel (static data, not live).
+  UI.updateThreatIntel(ThreatIntel.getTopGroups());
+  const notes = document.getElementById("latest-attacks");
+  if (notes) {
+    notes.replaceChildren();
+    ThreatIntel.getLatestAttacks().forEach(text => {
+      const p = document.createElement("p");
+      p.textContent = "• " + text;
+      notes.appendChild(p);
+    });
   }
 
-  await refreshLivePulses();
-  setInterval(refreshLivePulses, 60000);
-
-  UI.updateThreatIntel(ThreatIntel.getTopGroups());
-
-  const attacksContainer = document.getElementById("latest-attacks");
-  const attacks = ThreatIntel.getLatestAttacks();
-
-  if (attacksContainer) {
-    attacksContainer.innerHTML = "";
-    attacks.forEach(attack => {
-      const p = document.createElement("p");
-      p.textContent = "• " + attack;
-      attacksContainer.appendChild(p);
-    });
+  async function refreshLivePulses() {
+    try {
+      UI.updateLivePulses(await ThreatIntel.getLivePulses(5));
+    } catch (error) {
+      console.error("Live pulses error:", error);
+    }
   }
 
   let isRunning = false;
@@ -49,21 +53,29 @@ window.addEventListener("DOMContentLoaded", async () => {
     const event = Engine.generateEvent();
     const alert = Engine.detectBruteForce();
     const incident = Engine.detectIncident();
-    UI.addLog(event, Engine.getThreat());
-    UI.updateMetrics(Engine.getMetrics());
-    ThreatChart.update(Engine.getThreat());
-    const health = Engine.updateSystemHealth();
-    UI.updateSystemHealth(health);
+    const metrics = Engine.getMetrics();
+    const threat = Engine.getThreat();
+
+    UI.addLog(event, threat);
+    UI.updateMetrics(metrics);
+    ThreatChart.update(threat);
+    UI.updateSystemHealth(Engine.updateSystemHealth());
     UI.updateIncidents(Engine.getIncidents());
     if (alert) UI.addLog(alert, Engine.getThreat());
     if (incident) UI.addLog(incident, Engine.getThreat());
+
+    Panels.record(event);
+    Panels.renderSources();
+    Panels.renderGauge(Engine.getThreat());
+    Panels.renderDonut(metrics);
     isRunning = false;
   }
 
   async function refreshAlerts() {
     try {
-      const alerts = await getAlerts({ limit: 10 });
-      UI.updateAlerts(alerts);
+      const alerts = await getAlerts({ limit: 100 });
+      UI.updateAlerts(alerts.slice(0, 8));
+      Panels.renderCoverage(alerts, (id, tile) => UI.showPlaybook(id, tile));
     } catch (error) {
       console.error("Alert Refresh Error:", error);
     }
@@ -71,12 +83,11 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   const logSearch = document.getElementById("log-search");
   if (logSearch) {
-    logSearch.addEventListener("input", async (event) => {
+    logSearch.addEventListener("input", async event => {
       const query = event.target.value.trim();
       if (query.includes(":")) {
         try {
-          const results = await searchLogs(query);
-          UI.displaySearchResults(results);
+          UI.displaySearchResults(await searchLogs(query));
         } catch (error) {
           console.error("Advanced log search error:", error);
         }
@@ -91,5 +102,8 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   refreshAlerts();
   setInterval(refreshAlerts, 10000);
+
+  refreshLivePulses();
+  setInterval(refreshLivePulses, 60000);
 
 });
