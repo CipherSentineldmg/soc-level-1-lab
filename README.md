@@ -1,212 +1,88 @@
-<<<<<<< Updated upstream
-# SOC LEVEL 1 LAB
+# SOC Level 1 Lab
 
-A real-time SOC (Security Operations Center) simulation system built with vanilla JavaScript.  
-It emulates core blue team workflows such as event monitoring, threat scoring, and cyber threat intelligence aggregation.
+A mini-SIEM I built to learn how a Security Operations Center works from the inside. Events come in, detection rules fire, alerts are mapped to MITRE ATT&CK, and each alert comes with an investigation playbook.
 
----
+**Live demo:** https://ciphersentineldmg.github.io/soc-level-1-lab/ (runs in demo mode: simulated data, no backend)
 
-## 🎯 Purpose
+> The data is simulated. This is a learning project, not a production SIEM.
 
-This project was built to demonstrate practical understanding of:
+## What it does
 
-- SOC workflows (event detection → analysis → response)
-- Threat intelligence concepts (APT groups, attack patterns)
-- Real-time system design using modular JavaScript
-- UI-driven security monitoring dashboards
+- **Event simulation** in the browser: INFO / WARNING / CRITICAL events with a live threat level.
+- **Detection rules**: five warnings raise a `BRUTE_FORCE` alert; warnings plus a critical event raise a correlated incident.
+- **MITRE ATT&CK mapping** on every alert (T1110, T1110.001, T1078, T1059, T1190).
+- **Response playbooks**: five steps per technique, one click from the alert.
+- **Log search** with `source:firewall AND level:CRITICAL` (exact match on `source`, `level`, `message`).
+- **Threat intelligence**: pulses from AlienVault OTX, proxied by the backend so the API key stays server-side.
+- **Incident tracking**: correlated incidents are stored by the API, which also supports status changes (`PATCH`). The dashboard does not have a close button yet.
+- **Export** of logs, alerts and incidents as JSON or CSV.
+- **Demo mode**: with no backend, the dashboard falls back to an in-memory store and says so in a banner.
 
-This is not a data-driven SOC, but a **behavioral simulation system** focused on realism of structure and dynamics.
+## Stack
 
----
+| Layer | Tech |
+|-------|------|
+| Backend | Python, FastAPI, SQLAlchemy, SQLite |
+| Frontend | Vanilla JavaScript (ES modules), HTML, CSS |
+| Charts | Chart.js (loaded from a CDN) |
+| Threat intel | AlienVault OTX API |
 
-## 🧠 System Architecture
+## Run it locally
 
-The system is built around 3 core modules:
+You need Python 3.10+.
 
----
+```bash
+# 1. Backend (port 8001)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # optional: add OTX_API_KEY for live threat-intel pulses
+uvicorn main:app --port 8001
 
-## ⚙️ Core Modules
-
-### 🧠 Engine
-- Generates randomized security events
-- Classifies events into INFO / WARNING / CRITICAL
-- Maintains system-wide metrics (event counts, threat level)
-
-### 🛡️ Threat Intelligence Module
-- Simulates APT groups (e.g. Lazarus Group, APT28, APT29)
-- Assigns dynamic risk scores
-- Updates activity levels in real time
-- Provides top threat rankings
-
-### 🖥️ UI Layer
-- Real-time log visualization
-- Security metrics dashboard
-- Threat level indicator
-- Threat intelligence display panel
-
----
-
-## 📊 Features
-
-- Real-time event generation loop
-- Dynamic threat level calculation (0–100)
-- Rolling security event log
-- Top 3 threat actor ranking system
-- Simulated cyber threat intelligence feed
-- Modular ES6 architecture
-
----
-
-## 🧬 Threat Intelligence Model
-
-The simulation includes structured threat actor profiles inspired by real-world cybersecurity frameworks (e.g. MITRE ATT&CK):
-
-Example groups:
-
-- Lazarus Group
-- APT28 (Fancy Bear)
-- APT29 (Cozy Bear)
-
-Each actor includes:
-- Risk score
-- Last known activity
-- Simulated attack techniques (TTP concepts)
-
----
-
-## 🧱 Tech Stack
-
-- Vanilla JavaScript (ES Modules)
-- HTML5
-- CSS3
-- DOM-based real-time rendering
-
-No frameworks were used in order to demonstrate raw system design and control over architecture.
-
----
-
-## 🚀 How it works
-
-1. `Engine` generates a security event every 2.5 seconds
-2. Event is classified and updates global metrics
-3. `ThreatIntel` updates APT group risk levels
-4. `UI` renders updated system state in real time
-
----
-
-## 🖼️ Future Improvements
-
-- Integration with real threat intelligence feeds (CISA / MITRE / RSS)
-- Interactive incident investigation panel
-- Timeline-based attack visualization
-- Graph-based threat network mapping
-- Persistence layer (local storage or backend API)
-
----
-
-## 🎓 Learning Outcomes
-
-This project demonstrates:
-
-- Modular JavaScript architecture
-- Real-time UI state management
-- Simulation-based system design
-- Cybersecurity conceptual modeling
-- Event-driven programming
-
----
-
-## 📌 Status
-
-Work in progress – core SOC simulation fully functional.  
-System is actively evolving toward a full Cyber Threat Intelligence dashboard.
-
----
-
-## 👤 Author
-
-Built as part of a cybersecurity learning and portfolio development process focused on SOC analysis and system simulation design.
-=======
-# SOC-Level-1-Lab
-
-A modern Security Information and Event Management (SIEM) dashboard built from scratch using vanilla JavaScript.
-
-This project simulates the workflow of a Security Operations Center (SOC), including event monitoring, threat detection, event correlation, threat intelligence and incident management.
-
----
-
-## Features
-
-- Live Security Events
-- Threat Level Engine
-- Detection Rules
-- Event Correlation
-- Incident Management
-- System Health Monitoring
-- Threat Intelligence
-- Log Search
-- Log Filtering
-- Interactive Dashboard
-
----
-
-## Technologies
-
-- HTML5
-- CSS3
-- JavaScript (ES Modules)
-- Chart.js (Level 6)
-
----
-
-## Development Progress
-
-| Level | Feature | Status |
-|------|---------|:------:|
-| 01 | Dashboard Foundation | ✅ |
-| 02 | Detection Engine | ✅ |
-| 03 | Event Correlation | ✅ |
-| 04 | System Health | ✅ |
-| 05 | Analyst Workspace | ✅ |
-| 06 | Cyber Threat Intelligence | 🚧 |
-| 07 | Detection Rules | ⏳ |
-| 08 | Incident Response | ⏳ |
-| 09 | Threat Hunting | ⏳ |
-| 10 | SOC Automation | ⏳ |
-
----
-
-## Documentation
-
-Detailed development logs are available in:
-
-```
-docs/development-log/
+# 2. Frontend (port 8000), from the repository root, in a second terminal
+python -m http.server 8000
 ```
 
----
+Open http://localhost:8000/projects/soc-lab/index.html. If the backend is not running, the page switches to demo mode and shows a banner.
 
-## Project Goals
+Without an `OTX_API_KEY`, the threat-intel panel shows clearly labelled sample entries instead of live pulses.
 
-Build a portfolio-quality SIEM demonstrating practical skills in:
+## API
 
-- Security Monitoring
-- Detection Engineering
-- Threat Intelligence
-- Incident Response
-- Threat Hunting
-- SOC Operations
-- JavaScript Architecture
+| Method | Route | Purpose |
+|--------|-------|---------|
+| GET, POST | `/logs/` | List (filter by `severity`) or create logs |
+| GET | `/logs/search?q=` | Search with the query syntax above |
+| GET, POST | `/alerts/` | List (filter by `status`, `mitre_id`) or create alerts |
+| GET | `/alerts/playbook/{technique_id}` | Playbook steps for a technique |
+| GET, POST | `/incidents/` | List or create incidents |
+| PATCH | `/incidents/{id}` | Change an incident status |
+| GET | `/export/{logs,alerts,incidents}/{json,csv}` | Download data |
+| GET | `/api/threat-intel/pulses` | OTX pulses (needs `OTX_API_KEY`) |
 
----
+Interactive docs once the backend runs: http://127.0.0.1:8001/docs
 
-## Current Status
+## Project layout
 
-🚧 Currently implementing **Level 06 — Cyber Threat Intelligence**
+```
+backend/        FastAPI app, models, MITRE mapping, playbooks, routers
+css/            Dashboard and portfolio styles
+js/             engine, api (with demo mode), ui, chart, threat intel
+projects/       soc-lab dashboard
+docs/           Architecture and development log
+index.html      Portfolio landing page
+```
 
----
+More detail in [docs/architecture.md](docs/architecture.md). The build history is in [docs/PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md) and [docs/development-log/](docs/development-log/).
+
+## Known limitations
+
+- Events are generated in the browser. The brute-force alert uses a placeholder source IP (`0.0.0.0`) because no real traffic is analysed.
+- No authentication on the API. Run it locally only.
+- Demo mode keeps data in memory and loses it on reload.
+- Only one detection rule and one correlation rule are implemented so far.
 
 ## Author
 
-Charles Arsenault-Patry
->>>>>>> Stashed changes
+Charles Arsenault-Patry, working toward a SOC Level 1 role and then Purple Team.
+Contact: charles.soc@proton.me
