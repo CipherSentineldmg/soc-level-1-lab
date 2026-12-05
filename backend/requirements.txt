@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+SQLAlchemy>=2.0
+requests>=2.31
+python-dotenv>=1.0
+# fastapi 0.165.x calls opentelemetry-api 1.46 with an incompatible signature (500 on every request)
+opentelemetry-api<1.46
