@@ -3,7 +3,7 @@ import { UI } from "./ui.js";
 import { Panels } from "./panels.js";
 import { ThreatIntel } from "./threatIntel.js";
 import { ThreatChart } from "./chart.js";
-import { getAlerts, searchLogs, isDemoMode, exportDemoData } from "./api.js";
+import { getAlerts, getIncidents, patchIncidentStatus, searchLogs, isDemoMode, exportDemoData } from "./api.js";
 
 window.addEventListener("DOMContentLoaded", () => {
 
@@ -60,9 +60,11 @@ window.addEventListener("DOMContentLoaded", () => {
     UI.updateMetrics(metrics);
     ThreatChart.update(threat);
     UI.updateSystemHealth(Engine.updateSystemHealth());
-    UI.updateIncidents(Engine.getIncidents());
     if (alert) UI.addLog(alert, Engine.getThreat());
-    if (incident) UI.addLog(incident, Engine.getThreat());
+    if (incident) {
+      UI.addLog(incident, Engine.getThreat());
+      setTimeout(refreshIncidents, 600); // let the POST land, then show it
+    }
 
     Panels.record(event);
     Panels.renderSources();
@@ -78,6 +80,19 @@ window.addEventListener("DOMContentLoaded", () => {
       Panels.renderCoverage(alerts, (id, tile) => UI.showPlaybook(id, tile));
     } catch (error) {
       console.error("Alert Refresh Error:", error);
+    }
+  }
+
+  async function closeIncident(id) {
+    await patchIncidentStatus(id, "closed");
+    await refreshIncidents();
+  }
+
+  async function refreshIncidents() {
+    try {
+      UI.updateIncidents(await getIncidents({ limit: 50 }), closeIncident);
+    } catch (error) {
+      console.error("Incident Refresh Error:", error);
     }
   }
 
@@ -102,6 +117,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
   refreshAlerts();
   setInterval(refreshAlerts, 10000);
+
+  refreshIncidents();
+  setInterval(refreshIncidents, 10000);
 
   refreshLivePulses();
   setInterval(refreshLivePulses, 60000);

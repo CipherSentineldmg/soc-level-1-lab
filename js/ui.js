@@ -19,7 +19,11 @@ export const UI = (() => {
   }
 
   function clock(ts) {
-    const d = ts ? new Date(ts) : new Date();
+    let value = ts;
+    // The backend stores naive UTC datetimes ("2026-12-05T14:16:00.123"): without a
+    // zone marker, Date would read them as local time and shift the display.
+    if (typeof value === "string" && !/(Z|[+-]\d\d:?\d\d)$/i.test(value)) value += "Z";
+    const d = value ? new Date(value) : new Date();
     return Number.isNaN(d.getTime()) ? "--:--:--" : d.toISOString().slice(11, 19);
   }
 
@@ -149,7 +153,16 @@ export const UI = (() => {
 
   /* ---------- incidents ---------- */
 
-  function updateIncidents(incidents) {
+  function incidentDetails(incident) {
+    // The engine stores {"warnings":n,"criticals":m} in the description.
+    try {
+      const d = JSON.parse(incident.description);
+      if (d && typeof d === "object") return `${d.warnings ?? "?"} warnings, ${d.criticals ?? "?"} critical`;
+    } catch (_) { /* plain-text description */ }
+    return incident.description || "";
+  }
+
+  function updateIncidents(incidents, onClose) {
     const container = document.getElementById("incidents");
     if (!container) return;
     container.replaceChildren();
@@ -157,14 +170,41 @@ export const UI = (() => {
       container.appendChild(el("p", "empty", "No incidents correlated yet."));
       return;
     }
-    incidents.slice(-5).reverse().forEach(i => {
-      const row = el("div", "incident");
-      row.appendChild(el("span", "it", i.text));
-      const d = i.details || {};
-      const meta = `${clock(i.timestamp)} UTC · ${d.warnings ?? "?"} warnings, ${d.criticals ?? "?"} critical`;
-      row.appendChild(el("span", "im", meta));
-      container.appendChild(row);
-    });
+    incidents
+      .slice()
+      .sort((a, b) => b.id - a.id)
+      .slice(0, 6)
+      .forEach(incident => {
+        const isOpen = incident.status === "open";
+        const row = el("div", `incident${isOpen ? "" : " closed"}`);
+
+        const head = el("div", "incident-head");
+        head.appendChild(el("span", "it", incident.title));
+        head.appendChild(el("span", `chip st-${isOpen ? "open" : "closed"}`, isOpen ? "OPEN" : "CLOSED"));
+        row.appendChild(head);
+
+        const detail = incidentDetails(incident);
+        row.appendChild(el("span", "im", `#${incident.id} · ${clock(incident.created_at)} UTC${detail ? " · " + detail : ""}`));
+
+        if (isOpen && onClose) {
+          const btn = el("button", "btn", "Close incident");
+          btn.type = "button";
+          btn.setAttribute("aria-label", `Close incident ${incident.id}`);
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            btn.textContent = "Closing...";
+            try {
+              await onClose(incident.id);
+            } catch (error) {
+              console.error("Close incident error:", error);
+              btn.disabled = false;
+              btn.textContent = "Retry close";
+            }
+          });
+          row.appendChild(btn);
+        }
+        container.appendChild(row);
+      });
   }
 
   /* ---------- threat intelligence ---------- */
