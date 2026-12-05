@@ -2,12 +2,20 @@ import { Engine } from "./engine.js";
 import { UI } from "./ui.js";
 import { ThreatIntel } from "./threatIntel.js";
 import { ThreatChart } from "./chart.js";
-import { getAlerts, searchLogs } from "./api.js";
+import { getAlerts, searchLogs, isDemoMode, exportDemoData } from "./api.js";
 
 window.addEventListener("DOMContentLoaded", async () => {
 
   console.log("SOC SYSTEM INITIALIZED");
   ThreatChart.init();
+
+  // Export links point at the backend. In demo mode there is none, so build the file locally.
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-export]");
+    if (!link || !isDemoMode()) return;
+    event.preventDefault();
+    exportDemoData(link.dataset.export, link.dataset.format);
+  });
 
   await ThreatIntel.enrichTechniquesWithMitre();
 

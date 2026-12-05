@@ -9,6 +9,17 @@ export const ThreatChart = (() => {
 
     if (!canvas) return;
 
+    // Chart.js comes from a CDN. If it failed to load (offline, blocked),
+    // skip the chart instead of crashing the whole dashboard.
+    if (typeof Chart === "undefined") {
+      console.warn("Chart.js not loaded: threat chart disabled.");
+      const note = document.createElement("p");
+      note.textContent = "Threat chart unavailable (Chart.js failed to load).";
+      note.style.cssText = "color:#64748b;font-size:.85rem;";
+      canvas.replaceWith(note);
+      return;
+    }
+
     chart = new Chart(canvas, {
 
       type: "line",
